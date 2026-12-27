@@ -9,8 +9,12 @@ name: Filter
 
 on:
   schedule:
-    # Krumme Minute: GitHub verzögert oder verwirft Läufe zur vollen Stunde.
+    # Krumme Minuten: GitHub verzögert oder verwirft Läufe zur vollen Stunde. Die zwei späteren Zeiten sind Ersatz: Bekommt der
+    # Lauf am frühen Morgen keinen macOS-Läufer (GitHub streicht ihn dann nach 15 Minuten), springt einer von ihnen ein. Ist der
+    # Tag schon erledigt, enden sie in Sekunden, ohne macOS-Läufer (Auftrag «vorab»).
     - cron: "17 3 * * *"
+    - cron: "43 11 * * *"
+    - cron: "29 19 * * *"
   workflow_dispatch:
     inputs:
       freigabe:
@@ -40,7 +44,47 @@ env:
   BEHALTEN: "14"
 
 jobs:
+  # Läuft auf einem gewöhnlichen Läufer und entscheidet, ob heute noch ein Lauf nötig ist. Meldet sich (Issue), wenn seit 48 Stunden
+  # kein Lauf gelang. Nur lesende Rechte auf den Inhalt, das Issue ist die einzige Ausnahme.
+  vorab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      noetig: ${{ steps.entscheiden.outputs.noetig }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Entscheiden
+        id: entscheiden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EREIGNIS: ${{ github.event_name }}
+        run: |
+          heute=$(date -u +%F)
+          letzter=$(sed -n 's/.*"letzterLauf": "\([0-9-]*\)".*/\1/p' status.json 2>/dev/null | head -1)
+          zeit=$(sed -n 's/.*"zeit": "\([0-9TZ:-]*\)".*/\1/p' status.json 2>/dev/null | head -1)
+          echo "heute $heute, letzter guter Lauf: ${letzter:-keiner} ${zeit:-}"
+          if [ "$EREIGNIS" = "schedule" ] && [ "$letzter" = "$heute" ]; then
+            echo "noetig=false" >> "$GITHUB_OUTPUT"
+            echo "Heute schon erledigt, kein Lauf nötig."
+          else
+            echo "noetig=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$zeit" ]; then
+            alter=$(( $(date -u +%s) - $(date -u -d "$zeit" +%s) ))
+            if [ "$alter" -gt 172800 ]; then
+              titel="Seit 48 Stunden kein erfolgreicher Filter-Lauf"
+              if [ -z "$(gh issue list --state open --search "$titel in:title" --json number --jq '.[0].number')" ]; then
+                gh issue create --title "$titel" --body "Der letzte gute Lauf war am $zeit. Die Apps behalten den letzten Stand. Läufe prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions"
+              fi
+            fi
+          fi
+
   filter:
+    needs: vorab
+    if: needs.vorab.outputs.noetig == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     environment: veroeffentlichung   # eigenes Environment: Das Secret FILTARO_SIGNING_KEY gehört nur ihm
@@ -149,14 +193,12 @@ jobs:
           VERSION: ${{ steps.ausgeben.outputs.version }}
           ERGEBNIS: ${{ steps.ausgeben.outputs.veroeffentlichen == 'ja' && 'veroeffentlicht' || 'unveraendert' }}
         run: |
-          printf '{\n "letzterLauf": "%s",\n "ergebnis": "%s",\n "version": %s\n}\n' "$(date -u +%F)" "$ERGEBNIS" "${VERSION:-0}" > status.json
+          printf '{\n "letzterLauf": "%s",\n "zeit": "%s",\n "ergebnis": "%s",\n "version": %s\n}\n' "$(date -u +%F)" "$(date -u +%FT%TZ)" "$ERGEBNIS" "${VERSION:-0}" > status.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add status.json
-          if git diff --cached --quiet; then echo "status.json unverändert"; else
-            git commit -m "Stand $(date -u +%F)"
-            git push
-          fi
+          git commit -m "Stand $(date -u +%F)"
+          git push
 
       - name: Bei Fehler melden
         if: failure()
