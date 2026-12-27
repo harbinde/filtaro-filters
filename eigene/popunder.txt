@@ -1,0 +1,23 @@
+[Adblock Plus 2.0]
+! Title: Filtaro Popunder
+! Stand: 2026-12-27
+! License: https://creativecommons.org/licenses/by-sa/4.0/
+!
+! Skripte, die beim Tippen irgendwo auf der Seite Werbung in einem neuen Tab öffnen, und die Netze dahinter, soweit die grossen Listen sie nicht
+! führen. Aufgenommen wird ein Host nur mit einem Beleg, dass er für solche Werbung dient. Belege vom 27.12.2026, je Zeile darüber.
+! Nur als fremde Partei gesperrt: Wer die Website des Netzes selbst öffnet, kommt hin.
+!
+! Name des Skripts. Die grossen Listen kennen /js/popunder.js und einzelne Orte der gekürzten Fassung, nicht die gekürzte Fassung überall.
+/popunder.min.js$script
+!
+! evadav.com, Startseite: Format «Popunder», «triggered by the first click on the site»
+||evadav.com^$third-party
+||evadav.com^$popup,third-party
+! adxad.com, Startseite: «Our Ad Formats», darunter «Popunders»
+||adxad.com^$third-party
+||adxad.com^$popup,third-party
+! popunder.net, Titel der Startseite: «Popunder - Advertising Network»
+||popunder.net^$third-party
+||popunder.net^$popup,third-party
+! popunderjs.com, Startseite: «Most advanced popunder script on the market», prüft die Lizenz des Skripts auf der einbindenden Website
+||popunderjs.com^$third-party

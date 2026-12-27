@@ -36,6 +36,39 @@ public enum Notice {
 
             """
         }
+        let mit = m.quellen.filter { $0.lizenz == "MIT" }.sorted { $0.id < $1.id }
+        if !mit.isEmpty {
+            s += "Licence text (MIT) for \(mit.map(\.name).joined(separator: ", "))\n\n"
+            // Die Lizenz verlangt den Urheberrechtsvermerk samt Text in jeder Kopie. In `autoren` steht er wörtlich vorn, dahinter die Adresse.
+            for q in mit { s += "\(vermerk(q.autoren))  [\(q.name)]\n" }
+            s += "\n" + mitText + "\n"
+        }
         return s
     }
+
+    /// `Copyright (c) 2017 Hosh (https://…)` ohne die Adresse.
+    static func vermerk(_ autoren: String) -> String {
+        guard let r = autoren.range(of: " (http") else { return autoren }
+        return String(autoren[..<r.lowerBound])
+    }
+
+    public static let mitText = """
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        """
 }

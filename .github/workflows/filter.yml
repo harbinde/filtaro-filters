@@ -115,8 +115,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p arbeit vorher
-          # Nur das Manifest wird für den Vergleich gebraucht.
-          gh release download --pattern manifest.json --dir vorher || echo "noch kein Release"
+          # Nur das Manifest wird für den Vergleich gebraucht. Ohne ihn gälte die Sperre bei einem Einbruch der Regelzahl nicht: Lässt es
+          # sich nicht holen, bricht der Lauf ab. Ohne Vergleich läuft nur der allererste Lauf: kein Release und noch kein Stand.
+          zahl=$(gh release list --exclude-drafts --limit 1 --json tagName --jq length)
+          if [ "$zahl" = "0" ] && [ ! -e status.json ]; then
+            echo "Noch kein Release, erster Lauf ohne Vergleich."
+            echo "VERGLEICH=--ohne-vorher" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          for versuch in 1 2 3; do
+            if gh release download --pattern manifest.json --dir vorher --clobber && [ -s vorher/manifest.json ]; then
+              echo "VERGLEICH=--vorher vorher" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Versuch $versuch: Manifest der letzten Ausgabe nicht geholt."
+            sleep "${WARTEN:-20}"
+          done
+          echo "Abbruch: Ohne das Manifest der letzten Ausgabe wird nichts veröffentlicht."
+          exit 1
 
       - name: Prüfen (ohne Schlüssel)
         env:
@@ -128,7 +144,7 @@ jobs:
           args=()
           for g in $GROESSEN_FREIGABE; do args+=(--groessen-freigabe "$g"); done
           if [ -n "$TESTFEHLER" ]; then args+=(--testfehler "$TESTFEHLER"); fi
-          "$PROGRAMM" pruefen --quellen quellen.json --arbeit arbeit --ausgabe ausgabe --vorher vorher ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/pruefen.log
+          "$PROGRAMM" pruefen --quellen quellen.json --arbeit arbeit --ausgabe ausgabe $VERGLEICH ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/pruefen.log
           code=${PIPESTATUS[0]}
           echo "pruefen: Exit-Code $code"
           exit $code
@@ -146,7 +162,7 @@ jobs:
           for f in $FREIGABE; do args+=(--freigabe "$f"); done
           for g in $GROESSEN_FREIGABE; do args+=(--groessen-freigabe "$g"); done
           # {VERSION} setzt das Programm selbst ein, sobald die Versionsnummer feststeht.
-          "$PROGRAMM" alles --quellen quellen.json --arbeit arbeit --ausgabe ausgabe --vorher vorher \
+          "$PROGRAMM" alles --quellen quellen.json --arbeit arbeit --ausgabe ausgabe $VERGLEICH \
             --schluessel-id "$SCHLUESSEL_ID" --basis-url "$BASIS_URL/v{VERSION}" ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/alles.log
           code=${PIPESTATUS[0]}
           if [ "$code" = "10" ]; then

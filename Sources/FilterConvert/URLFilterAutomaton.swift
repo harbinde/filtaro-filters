@@ -132,3 +132,13 @@ struct URLFilterAutomaton: Sendable {
         return m
     }
 }
+
+/// Trifft ein `url-filter` eine der Adressen? Für Prüfungen ausserhalb von WebKit. Ein Ausdruck, den der Automat nicht kennt, gilt als
+/// Treffer: Bei einer Schutzprüfung ist falscher Alarm besser als Schweigen.
+public enum URLFilterMatch {
+    public static func matches(_ filter: String, any urls: [String]) -> Bool {
+        if filter == ".*" { return true }
+        guard let a = URLFilterAutomaton(filter) else { return true }
+        return urls.contains { a.matches(Array($0.utf8)) }
+    }
+}

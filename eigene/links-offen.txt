@@ -1,0 +1,221 @@
+! Hosts, über die gewöhnliche Links laufen: zu Shops, aus Newslettern, über Partnerprogramme und Klickmessung.
+! Stand: 2026-12-27
+!
+! Der Umwandler sperrt Werbeserver mit einer Zeile für Pop-ups zusätzlich als ganze Seite, weil Safari neue Tabs aus Links und
+! Weiterleitungen sonst nicht aufhält. Für die Hosts hier unterbleibt das. Eigene Sperren der Listen für ganze Seiten gelten weiter,
+! ebenso die Sperre von Pop-ups und eingebetteten Inhalten. Ein Eintrag gilt auch für alles darüber und darunter.
+!
+! Format: Host, #, Grund. Ohne Grund bricht der Lauf ab. «Zweifel» heisst: nur der Name deutet darauf hin, im Zweifel bleibt der Link offen.
+! Belege vom 27.12.2026: Titel und Text der Startseite, Ziel ihrer Weiterleitung, Eintrag im DNS.
+!
+! ---------- Belegt ----------
+native.com # Anbieter mit eigener Website, Startseite: Agentur
+iqoption.com # Anbieter mit eigener Website, Startseite: Broker
+salesforce.ma # Anbieter mit eigener Website, Startseite: eigener Auftritt
+travelaudience.com # Anbieter mit eigener Website, Startseite: leitet zu Amadeus
+trellian.com # Anbieter mit eigener Website, Startseite: leitet zu Trillion
+adform.net # Anzeigen- und Newsletter-Klicks über track.adform.net, fest vorgegeben
+fwmrm.net # Anzeigen-Klicks von FreeWheel, Startseite: leitet zu freewheel.com
+lookandfind.me # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+mk-cdn.net # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+mmentorapp.com # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+mob1ledev1ces.com # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+sersh.com # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+trustedzone.info # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+usbmodmenu.com # Domain gehört heute einer gewöhnlichen Website, Startseite: eigener Inhalt
+buyeasy.by # Gutscheine für Online-Shops, Startseite: «Промокоды»
+choseing.com # Klickmessung BeMob, DNS: zeigt auf bemobtracks.com
+bemobpath.com # Klickmessung BeMob, Startseite: «ad tracking software»
+go2oh.net # Klickmessung OffersHub, Startseite: «Affiliate Tracking Software»
+offershub.net # Klickmessung OffersHub, Startseite: «Affiliate Tracking Software»
+rdtk.io # Klickmessung RedTrack, Startseite: «use your own dedicated domain»
+trackvoluum.com # Klickmessung Voluum, Startseite: «Voluum Tracking Domain»
+voluumtrk3.com # Klickmessung Voluum, Startseite: «Voluum Tracking Domain»
+klclick.com # Klickmessung in Newslettern von Klaviyo, Startseite: leitet zu klaviyo.com
+bookmakers.click # Klickmessung, Startseite: Fehlermeldung von Prosper202
+traktortds.com # Klickmessung, Startseite: «Dervalio - Ad Tracking Solution»
+arkdcz.com # Klickmessung, Startseite: «Performance Marketing Platform», Vorlage für Partnerlinks
+biphic.com # Klickmessung, Startseite: «Performance Marketing Platform», Vorlage für Partnerlinks
+g33ktr4ck.com # Klickmessung, Startseite: «Performance Marketing Platform», Vorlage für Partnerlinks
+ostlon.com # Klickmessung, Startseite: «Performance Marketing Platform», Vorlage für Partnerlinks
+tmb5trk.com # Klickmessung, Startseite: «Performance Marketing Platform», Vorlage für Partnerlinks
+pereliaastroid.com # Klickmessung, Startseite: «Performance Tracking»
+planetarium-planet.com # Klickmessung, Startseite: «Performance Tracking»
+secureleadsrn.com # Klickmessung, Startseite: «Performance Tracking»
+starry-galaxy.com # Klickmessung, Startseite: «Performance Tracking»
+geotrkclknow.com # Klickmessung, Startseite: «tracking domain solely utilized for monitoring click-traffic»
+alitems.co # Partnerlinks wie alitems.site, fest vorgegeben
+alitems.site # Partnerlinks zu AliExpress, Startseite: leitet dorthin weiter
+cr-brands.net # Partnerlinks, Startseite: «only used for affiliate tracking and redirection»
+admitad.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+grifanme.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+homyanus.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+katuhus.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+lenkmio.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+pafutos.com # Partnernetz Admitad, Startseite: Titel «Admitad»
+vcommission.com # Partnernetz vCommission, Startseite: «Global Affiliate Marketing Network»
+bfpartners.click # Partnerprogramm Betfred, Startseite: «Betfred Partners»
+ontrklnk.com # Partnerprogramm ChilliPartners, Startseite: Titel
+track.totalav.com # Partnerprogramm TotalAV, Startseite: leitet zu totalav.com
+trustzonevpn.info # Partnerprogramm Trust.Zone, Startseite: «Affiliate Home page»
+affiliate-wg.com # Partnerprogramm Wargaming, DNS: zeigt auf wg-aff.com
+wg-aff.com # Partnerprogramm Wargaming, DNS: zeigt auf wg-aff.com
+trck.wargaming.net # Partnerprogramm Wargaming, Startseite: leitet zu wargaming.net
+monetizze.com.br # Partnerprogramm von Monetizze, Startseite: Verkaufsplattform
+go.epn.bz # Partnerprogramm von ePN, DNS: zeigt auf epn.bz
+ad.22betpartners.com # Partnerprogramm, DNS: zeigt auf NetRefer
+adserving.unibet.com # Partnerprogramm, DNS: zeigt auf NetRefer
+ntrfr.leovegas.com # Partnerprogramm, DNS: zeigt auf NetRefer
+revenuenetwork.com # Partnerprogramm, Startseite: leitet zum Anmelden der Partner
+livepartners.com # Partnerprogramm, Startseite: nennt es
+loverevenue.com # Partnerprogramm, Startseite: nennt es
+moonrocketaffiliates.com # Partnerprogramm, Startseite: nennt es
+revsharecash.com # Partnerprogramm, Startseite: nennt es
+rootzaffiliates.com # Partnerprogramm, Startseite: nennt es
+zeepartners.com # Partnerprogramm, Startseite: nennt es
+bigbasketshop.com # Preisvergleich, Startseite: «Preise Vergleichen»
+zaful.com # Shop, Startseite: Modehändler
+!
+! ---------- Im Zweifel offen ----------
+g2afse.com # Zweifel: Klickmessung der Plattform Affise nach dem Namen, nicht belegt
+o18.click # Zweifel: Klickmessung der Plattform Offer18 nach dem Namen, nicht belegt
+creativecdn.com # Zweifel: Klicks auf Anzeigen von Shops, Zweck nicht belegt
+ligatus.com # Zweifel: Klicks auf bezahlte Artikel, Zweck nicht belegt
+888promos.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+best-offer-for-you.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+mobipromote.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+offergate-games-download1.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+offergo.net # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+promo-bc.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+promo.vador.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+sharpofferlinks.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+smartoffer.site # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+special-offers.online # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+special-promotions.online # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+stuntoffer.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+tm-offers.gamingadult.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+wwwpromoter.com # Zweifel: Name nennt Angebote oder Aktionen, kein Beleg für Popunder-Werbung
+2smarttracker.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+2track.info # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+abtrcker.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+aclktrkr.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+adexchangetracker.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+ads-tracking.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+adsbtrk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+adtrk20.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+aff-track.net # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+affiliatetracker.io # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+aftrk1.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+clcktrck.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+cloudtrack-camp.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+cm-trk6.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+cmtrkg.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+cotrck.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+cpalabtracking.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+directtrck.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+eastrk-dn.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+ever8trk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+fusetracking.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+gdmconvtrck.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+gfstrck.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+insanetrack.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+kingtrck1.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+lptrak.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+myeasetrack.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+novitrk7.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+novitrk8.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+protrckit.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+prtrackings.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+sptrkr.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+srtrak.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tilttrk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+track-victoriadates.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+track.cam4tracking.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+track2cash.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+track4ref.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackcherry.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackerrr.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackertrak.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackmundo.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackor.net # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackrc.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tracks20.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tracksfaster.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackstracker.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tracktds.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tracktilldeath.club # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trackwilltrk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+tracot.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trakaff.net # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trkings.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trklnks.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+trknk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+vkgtrack.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+wlafx4trk.com # Zweifel: Name nennt Klickmessung, kein Beleg für Popunder-Werbung
+adrealclick.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+click-cdn.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clickadsource.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clickmobad.net # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clickprotects.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clickpupbit.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clicks4tc.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clicksor.net # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clickwork7secure.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+clkrev.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+cmvrclicks000.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+eclkmpsa.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+erlclick.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+fastclick.net # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+go.clickwhore.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+onwardclick.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+origoclick.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+pclk.name # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+plarclck.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+pushclk.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+tc-clicks.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+xclick24.com # Zweifel: Name nennt Klicks, kein Beleg für Popunder-Werbung
+24affiliates.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+6-partner.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+adxpartner.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+affili.st # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+affiliateboutiquenetwork.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+afflat3a1.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+afflat3d2.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+afflat3e1.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+banners.livepartners.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+casumoaffiliates.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+goaffmy.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+goaffnk.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+meetaffiliate.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+random-affiliate.atimaze.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+record.commissionkings.ag # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+record.rizk.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+record.royalreelspartners.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+snap-affairs.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+solispartner.com # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+tubroaffs.org # Zweifel: Name nennt Partnerprogramm, kein Beleg für Popunder-Werbung
+aboveredirect.top # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+binomlink.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+blacklinknow.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+bluelinknow.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+clicktrixredirects.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+dirlink.net # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+go2crystalroll.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+go2rph.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+greenlinknow.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+kektds.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+letitredir.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+linkredirect.biz # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+locked-link.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+masklink.org # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+n4sredirect.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+prdredir.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+redirect-path1.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+redirects.us # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+rubylife.go2cloud.org # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+smarttds.org # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+ubilinkbin.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+wgoto.xyz # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+zlink2.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+zlink6.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung
+zlinkm.com # Zweifel: Name nennt Weiterleitung, kein Beleg für Popunder-Werbung

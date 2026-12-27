@@ -164,8 +164,15 @@ public struct ConversionContext: Sendable {
     var sources: Set<SourceID> = []
     /// Alle Selektoren aus Ausblendregeln, nur für die Zählung der `#@#` ohne Gegenstück.
     var hiddenSelectors: Set<String> = []
+    /// Hosts aus Ausnahmen mit `$popup`, dazu alle übergeordneten.
+    private var popupExceptions: Set<String> = [], popupExceptionParents: Set<String> = []
 
     public init() {}
+
+    /// Erlaubt eine Liste neue Fenster zu diesem Host, einem übergeordneten oder einem untergeordneten?
+    func allowsPopups(of host: String) -> Bool {
+        popupExceptionParents.contains(host) || ([host] + DomainTable.parents(of: host)).contains(where: popupExceptions.contains)
+    }
 
     /// `true`: Alle Listen sind bekannt, ein Ziel ohne Eintrag in `blocks` hat also keine Sperren.
     private(set) var isComplete = false
@@ -185,6 +192,11 @@ public struct ConversionContext: Sendable {
                 if filter.isException { hideExceptions.add(filter, &table) } else { hiddenSelectors.insert(filter.selector) }
             case let .network(filter, _):
                 if filter.pageScope.contains(.specifichide) { hideExceptions.addSpecificHide(filter, &table) }
+                if filter.isException, !filter.badfilter, TypeMask.of(filter).contains(.popup), case let .host(name, _) = filter.pattern,
+                   let host = DomainForm.ascii(name) {
+                    popupExceptions.insert(host)
+                    popupExceptionParents.formUnion(DomainTable.parents(of: host))
+                }
                 blocks[input.plan.home, default: BlockIndex()].add(filter, limits: input.plan.limits, &table)
             case .ignored, .unsupported: break
             }

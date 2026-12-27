@@ -67,14 +67,18 @@ public struct ConverterSettings: Sendable, Hashable {
     /// Auf wie viele Content Blocker sich die Sperren einer Extension verteilen. Teil 1 ist die Extension selbst, Teil 2
     /// heisst `quelle@ads-2`. Die Zuteilung hängt nur an der Domain, damit eine neue Zeile keine andere verschiebt.
     public var networkParts: [ContentBlockerExtension: Int]
+    /// Hosts, über die gewöhnliche Links laufen (Partnerprogramme, Klickmessung, Newsletter). Eine `$popup`-Zeile sperrt bei ihnen nur
+    /// `window.open`, nie zusätzlich die Seite. Gilt auch für alles darüber und darunter: `track.a.example` nimmt `a.example` mit.
+    public var openLinkHosts: Set<String>
 
     public init(
         networkOnly: Set<ContentBlockerExtension> = [], hideHome: [ContentBlockerExtension: ContentBlockerExtension] = [:],
-        networkParts: [ContentBlockerExtension: Int] = [:]
+        networkParts: [ContentBlockerExtension: Int] = [:], openLinkHosts: Set<String> = []
     ) {
         self.networkOnly = networkOnly
         self.hideHome = hideHome
         self.networkParts = networkParts
+        self.openLinkHosts = openLinkHosts
     }
 
     /// `CB-Ads` und `CB-Privacy` nur Netzwerk, ihre Ausblendregeln in `CB-Regional`.

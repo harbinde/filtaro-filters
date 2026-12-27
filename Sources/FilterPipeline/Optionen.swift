@@ -34,6 +34,8 @@ public struct PipelineOptionen: Sendable {
     public var ausgabeOrdner: URL
     /// Letzte Ausgabe zum Vergleich. `nil`: kein Vergleich.
     public var vorherOrdner: URL?
+    /// Ohne lesbares Manifest in `vorherOrdner` bricht der Lauf ab. Nur der allererste Lauf hat keins.
+    public var vergleichPflicht = false
     public var signierer: Signierer?
     public var basisURL: String
     public var gueltigAbApp: String

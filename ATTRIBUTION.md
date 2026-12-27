@@ -19,6 +19,7 @@ You may use, change and share them, including commercially, under its terms.
 | Scam Blocklist | Copyright (c) 2019 durablenapkin (https://github.com/durablenapkin/scamblocklist) | MIT, see LICENSES/MIT.txt | converted |
 | Warning List | CERT Polska (https://cert.pl/en/warning-list/) | free use, including commercial | converted |
 | Filtaro Aufräumen (`eigene/aufraeumen.txt`, empty ad slots and their labels) | this project | CC BY-SA 4.0 | own list, converted |
+| Filtaro Popunder (`eigene/popunder.txt`, scripts and networks that open ads in new tabs) | this project | CC BY-SA 4.0 | own list, converted |
 
 The list authors are not affiliated with this project and do not endorse it.
 The rules are provided as is, without warranty of any kind.

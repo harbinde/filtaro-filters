@@ -1,0 +1,403 @@
+! Grosse Websites, die keine Quelle als ganze Seite sperren darf. Trifft eine Sperre die Startseite, bricht der Lauf ab.
+! Stand: 2026-12-27
+!
+! Ein einziger falscher Eintrag in einer Liste gegen Betrugsseiten nähme sonst allen Nutzern etwa die Suchmaschine weg. Geprüft wird die Startseite
+! mit und ohne www. Subdomains (etwa ads.example.com) und einzelne Pfade dürfen die Listen weiter sperren.
+!
+! Format: Host, #, Gruppe. Jeder Host ist am 27.12.2026 im DNS geprüft; gouv.fr, gov.it und gob.es haben selbst keine Adresse, nur ihre Subdomains.
+!
+google.com # Suche und Technik
+google.ch # Suche und Technik
+google.de # Suche und Technik
+google.at # Suche und Technik
+google.fr # Suche und Technik
+google.it # Suche und Technik
+google.es # Suche und Technik
+google.al # Suche und Technik
+google.mk # Suche und Technik
+bing.com # Suche und Technik
+duckduckgo.com # Suche und Technik
+ecosia.org # Suche und Technik
+startpage.com # Suche und Technik
+yahoo.com # Suche und Technik
+qwant.com # Suche und Technik
+brave.com # Suche und Technik
+apple.com # Suche und Technik
+icloud.com # Suche und Technik
+microsoft.com # Suche und Technik
+live.com # Suche und Technik
+office.com # Suche und Technik
+outlook.com # Suche und Technik
+github.com # Suche und Technik
+gitlab.com # Suche und Technik
+stackoverflow.com # Suche und Technik
+mozilla.org # Suche und Technik
+adobe.com # Suche und Technik
+dropbox.com # Suche und Technik
+cloudflare.com # Suche und Technik
+samsung.com # Suche und Technik
+hp.com # Suche und Technik
+zoom.us # Suche und Technik
+slack.com # Suche und Technik
+notion.so # Suche und Technik
+!
+facebook.com # Soziales und Nachrichten
+instagram.com # Soziales und Nachrichten
+whatsapp.com # Soziales und Nachrichten
+messenger.com # Soziales und Nachrichten
+threads.net # Soziales und Nachrichten
+x.com # Soziales und Nachrichten
+twitter.com # Soziales und Nachrichten
+tiktok.com # Soziales und Nachrichten
+youtube.com # Soziales und Nachrichten
+linkedin.com # Soziales und Nachrichten
+pinterest.com # Soziales und Nachrichten
+reddit.com # Soziales und Nachrichten
+snapchat.com # Soziales und Nachrichten
+telegram.org # Soziales und Nachrichten
+t.me # Soziales und Nachrichten
+signal.org # Soziales und Nachrichten
+threema.ch # Soziales und Nachrichten
+discord.com # Soziales und Nachrichten
+twitch.tv # Soziales und Nachrichten
+wa.me # Soziales und Nachrichten
+!
+wikipedia.org # Medien und Wissen
+wikimedia.org # Medien und Wissen
+archive.org # Medien und Wissen
+netflix.com # Medien und Wissen
+spotify.com # Medien und Wissen
+disneyplus.com # Medien und Wissen
+primevideo.com # Medien und Wissen
+srf.ch # Medien und Wissen
+rts.ch # Medien und Wissen
+rsi.ch # Medien und Wissen
+swissinfo.ch # Medien und Wissen
+20min.ch # Medien und Wissen
+blick.ch # Medien und Wissen
+nzz.ch # Medien und Wissen
+tagesanzeiger.ch # Medien und Wissen
+watson.ch # Medien und Wissen
+bluewin.ch # Medien und Wissen
+nau.ch # Medien und Wissen
+letemps.ch # Medien und Wissen
+tagesschau.de # Medien und Wissen
+zdf.de # Medien und Wissen
+ard.de # Medien und Wissen
+ardmediathek.de # Medien und Wissen
+spiegel.de # Medien und Wissen
+zeit.de # Medien und Wissen
+bild.de # Medien und Wissen
+faz.net # Medien und Wissen
+sueddeutsche.de # Medien und Wissen
+heise.de # Medien und Wissen
+orf.at # Medien und Wissen
+derstandard.at # Medien und Wissen
+lemonde.fr # Medien und Wissen
+lefigaro.fr # Medien und Wissen
+repubblica.it # Medien und Wissen
+corriere.it # Medien und Wissen
+elpais.com # Medien und Wissen
+elmundo.es # Medien und Wissen
+bbc.com # Medien und Wissen
+bbc.co.uk # Medien und Wissen
+cnn.com # Medien und Wissen
+nytimes.com # Medien und Wissen
+theguardian.com # Medien und Wissen
+telegrafi.com # Medien und Wissen
+gazetaexpress.com # Medien und Wissen
+koha.net # Medien und Wissen
+top-channel.tv # Medien und Wissen
+imdb.com # Medien und Wissen
+weather.com # Medien und Wissen
+!
+admin.ch # Behörden und Notfall Schweiz
+ch.ch # Behörden und Notfall Schweiz
+bag.admin.ch # Behörden und Notfall Schweiz
+estv.admin.ch # Behörden und Notfall Schweiz
+sem.admin.ch # Behörden und Notfall Schweiz
+bfs.admin.ch # Behörden und Notfall Schweiz
+meteoschweiz.admin.ch # Behörden und Notfall Schweiz
+easygov.swiss # Behörden und Notfall Schweiz
+ahv-iv.ch # Behörden und Notfall Schweiz
+suva.ch # Behörden und Notfall Schweiz
+parlament.ch # Behörden und Notfall Schweiz
+bger.ch # Behörden und Notfall Schweiz
+zh.ch # Behörden und Notfall Schweiz
+be.ch # Behörden und Notfall Schweiz
+lu.ch # Behörden und Notfall Schweiz
+ur.ch # Behörden und Notfall Schweiz
+sz.ch # Behörden und Notfall Schweiz
+ow.ch # Behörden und Notfall Schweiz
+nw.ch # Behörden und Notfall Schweiz
+gl.ch # Behörden und Notfall Schweiz
+zg.ch # Behörden und Notfall Schweiz
+fr.ch # Behörden und Notfall Schweiz
+so.ch # Behörden und Notfall Schweiz
+bs.ch # Behörden und Notfall Schweiz
+bl.ch # Behörden und Notfall Schweiz
+sh.ch # Behörden und Notfall Schweiz
+ar.ch # Behörden und Notfall Schweiz
+ai.ch # Behörden und Notfall Schweiz
+sg.ch # Behörden und Notfall Schweiz
+gr.ch # Behörden und Notfall Schweiz
+ag.ch # Behörden und Notfall Schweiz
+tg.ch # Behörden und Notfall Schweiz
+ti.ch # Behörden und Notfall Schweiz
+vd.ch # Behörden und Notfall Schweiz
+vs.ch # Behörden und Notfall Schweiz
+ne.ch # Behörden und Notfall Schweiz
+ge.ch # Behörden und Notfall Schweiz
+jura.ch # Behörden und Notfall Schweiz
+stadt-zuerich.ch # Behörden und Notfall Schweiz
+bern.ch # Behörden und Notfall Schweiz
+lausanne.ch # Behörden und Notfall Schweiz
+geneve.ch # Behörden und Notfall Schweiz
+winterthur.ch # Behörden und Notfall Schweiz
+rega.ch # Behörden und Notfall Schweiz
+143.ch # Behörden und Notfall Schweiz
+swissid.ch # Behörden und Notfall Schweiz
+!
+bund.de # Behörden und Notfall Ausland
+bundesregierung.de # Behörden und Notfall Ausland
+elster.de # Behörden und Notfall Ausland
+arbeitsagentur.de # Behörden und Notfall Ausland
+polizei.de # Behörden und Notfall Ausland
+oesterreich.gv.at # Behörden und Notfall Ausland
+bmf.gv.at # Behörden und Notfall Ausland
+finanzonline.bmf.gv.at # Behörden und Notfall Ausland
+service-public.fr # Behörden und Notfall Ausland
+impots.gouv.fr # Behörden und Notfall Ausland
+ameli.fr # Behörden und Notfall Ausland
+gouv.fr # Behörden und Notfall Ausland
+gov.it # Behörden und Notfall Ausland
+inps.it # Behörden und Notfall Ausland
+agenziaentrate.gov.it # Behörden und Notfall Ausland
+gob.es # Behörden und Notfall Ausland
+agenciatributaria.es # Behörden und Notfall Ausland
+europa.eu # Behörden und Notfall Ausland
+e-albania.al # Behörden und Notfall Ausland
+rks-gov.net # Behörden und Notfall Ausland
+uslugi.gov.mk # Behörden und Notfall Ausland
+gov.uk # Behörden und Notfall Ausland
+usa.gov # Behörden und Notfall Ausland
+irs.gov # Behörden und Notfall Ausland
+nhs.uk # Behörden und Notfall Ausland
+who.int # Behörden und Notfall Ausland
+!
+ubs.com # Banken und Zahlung Schweiz
+postfinance.ch # Banken und Zahlung Schweiz
+raiffeisen.ch # Banken und Zahlung Schweiz
+zkb.ch # Banken und Zahlung Schweiz
+bekb.ch # Banken und Zahlung Schweiz
+bcv.ch # Banken und Zahlung Schweiz
+bcge.ch # Banken und Zahlung Schweiz
+lukb.ch # Banken und Zahlung Schweiz
+sgkb.ch # Banken und Zahlung Schweiz
+akb.ch # Banken und Zahlung Schweiz
+blkb.ch # Banken und Zahlung Schweiz
+bkb.ch # Banken und Zahlung Schweiz
+gkb.ch # Banken und Zahlung Schweiz
+tkb.ch # Banken und Zahlung Schweiz
+bcf.ch # Banken und Zahlung Schweiz
+bcvs.ch # Banken und Zahlung Schweiz
+bcn.ch # Banken und Zahlung Schweiz
+bancastato.ch # Banken und Zahlung Schweiz
+szkb.ch # Banken und Zahlung Schweiz
+zugerkb.ch # Banken und Zahlung Schweiz
+cler.ch # Banken und Zahlung Schweiz
+migrosbank.ch # Banken und Zahlung Schweiz
+valiant.ch # Banken und Zahlung Schweiz
+neon-free.ch # Banken und Zahlung Schweiz
+yuh.com # Banken und Zahlung Schweiz
+swissquote.com # Banken und Zahlung Schweiz
+swissquote.ch # Banken und Zahlung Schweiz
+viseca.ch # Banken und Zahlung Schweiz
+cembra.ch # Banken und Zahlung Schweiz
+twint.ch # Banken und Zahlung Schweiz
+six-group.com # Banken und Zahlung Schweiz
+datatrans.ch # Banken und Zahlung Schweiz
+ebill.ch # Banken und Zahlung Schweiz
+!
+paypal.com # Banken und Zahlung Ausland
+stripe.com # Banken und Zahlung Ausland
+visa.com # Banken und Zahlung Ausland
+mastercard.com # Banken und Zahlung Ausland
+americanexpress.com # Banken und Zahlung Ausland
+klarna.com # Banken und Zahlung Ausland
+wise.com # Banken und Zahlung Ausland
+revolut.com # Banken und Zahlung Ausland
+n26.com # Banken und Zahlung Ausland
+ing.de # Banken und Zahlung Ausland
+ing.com # Banken und Zahlung Ausland
+dkb.de # Banken und Zahlung Ausland
+commerzbank.de # Banken und Zahlung Ausland
+deutsche-bank.de # Banken und Zahlung Ausland
+sparkasse.de # Banken und Zahlung Ausland
+comdirect.de # Banken und Zahlung Ausland
+postbank.de # Banken und Zahlung Ausland
+volksbank.de # Banken und Zahlung Ausland
+sparkasse.at # Banken und Zahlung Ausland
+erstegroup.com # Banken und Zahlung Ausland
+bankaustria.at # Banken und Zahlung Ausland
+raiffeisen.at # Banken und Zahlung Ausland
+bnpparibas.fr # Banken und Zahlung Ausland
+mabanque.bnpparibas # Banken und Zahlung Ausland
+credit-agricole.fr # Banken und Zahlung Ausland
+societegenerale.fr # Banken und Zahlung Ausland
+labanquepostale.fr # Banken und Zahlung Ausland
+boursobank.com # Banken und Zahlung Ausland
+intesasanpaolo.com # Banken und Zahlung Ausland
+unicredit.it # Banken und Zahlung Ausland
+unicredit.eu # Banken und Zahlung Ausland
+poste.it # Banken und Zahlung Ausland
+santander.com # Banken und Zahlung Ausland
+santander.es # Banken und Zahlung Ausland
+bbva.es # Banken und Zahlung Ausland
+bbva.com # Banken und Zahlung Ausland
+caixabank.es # Banken und Zahlung Ausland
+raiffeisen.al # Banken und Zahlung Ausland
+bkt.com.al # Banken und Zahlung Ausland
+raiffeisen-kosovo.com # Banken und Zahlung Ausland
+procreditbank-kos.com # Banken und Zahlung Ausland
+nlb.mk # Banken und Zahlung Ausland
+chase.com # Banken und Zahlung Ausland
+bankofamerica.com # Banken und Zahlung Ausland
+hsbc.com # Banken und Zahlung Ausland
+barclays.co.uk # Banken und Zahlung Ausland
+coinbase.com # Banken und Zahlung Ausland
+stb.com.mk # Banken und Zahlung Ausland
+!
+post.ch # Post und Verkehr
+sbb.ch # Post und Verkehr
+cff.ch # Post und Verkehr
+ffs.ch # Post und Verkehr
+zvv.ch # Post und Verkehr
+bls.ch # Post und Verkehr
+postauto.ch # Post und Verkehr
+tcs.ch # Post und Verkehr
+swiss.com # Post und Verkehr
+mobility.ch # Post und Verkehr
+deutschepost.de # Post und Verkehr
+dhl.de # Post und Verkehr
+dhl.com # Post und Verkehr
+dpd.com # Post und Verkehr
+dpd.ch # Post und Verkehr
+ups.com # Post und Verkehr
+fedex.com # Post und Verkehr
+hermesworld.com # Post und Verkehr
+myhermes.de # Post und Verkehr
+bahn.de # Post und Verkehr
+oebb.at # Post und Verkehr
+post.at # Post und Verkehr
+laposte.fr # Post und Verkehr
+sncf-connect.com # Post und Verkehr
+sncf.com # Post und Verkehr
+trenitalia.com # Post und Verkehr
+italotreno.it # Post und Verkehr
+renfe.com # Post und Verkehr
+correos.es # Post und Verkehr
+lufthansa.com # Post und Verkehr
+easyjet.com # Post und Verkehr
+ryanair.com # Post und Verkehr
+flightradar24.com # Post und Verkehr
+uber.com # Post und Verkehr
+booking.com # Post und Verkehr
+airbnb.com # Post und Verkehr
+tripadvisor.com # Post und Verkehr
+!
+swisscom.ch # Kommunikation und Versicherung
+sunrise.ch # Kommunikation und Versicherung
+salt.ch # Kommunikation und Versicherung
+gmx.net # Kommunikation und Versicherung
+gmx.ch # Kommunikation und Versicherung
+web.de # Kommunikation und Versicherung
+t-online.de # Kommunikation und Versicherung
+telekom.de # Kommunikation und Versicherung
+vodafone.de # Kommunikation und Versicherung
+o2online.de # Kommunikation und Versicherung
+orange.fr # Kommunikation und Versicherung
+free.fr # Kommunikation und Versicherung
+proton.me # Kommunikation und Versicherung
+protonmail.com # Kommunikation und Versicherung
+hostpoint.ch # Kommunikation und Versicherung
+css.ch # Kommunikation und Versicherung
+helsana.ch # Kommunikation und Versicherung
+swica.ch # Kommunikation und Versicherung
+sanitas.com # Kommunikation und Versicherung
+concordia.ch # Kommunikation und Versicherung
+groupemutuel.ch # Kommunikation und Versicherung
+visana.ch # Kommunikation und Versicherung
+kpt.ch # Kommunikation und Versicherung
+axa.ch # Kommunikation und Versicherung
+mobiliar.ch # Kommunikation und Versicherung
+zurich.ch # Kommunikation und Versicherung
+baloise.ch # Kommunikation und Versicherung
+allianz.ch # Kommunikation und Versicherung
+aok.de # Kommunikation und Versicherung
+tk.de # Kommunikation und Versicherung
+barmer.de # Kommunikation und Versicherung
+!
+amazon.com # Handel
+amazon.de # Handel
+amazon.fr # Handel
+amazon.it # Handel
+amazon.es # Handel
+amazon.co.uk # Handel
+ebay.com # Handel
+ebay.de # Handel
+ebay.ch # Handel
+ricardo.ch # Handel
+tutti.ch # Handel
+anibis.ch # Handel
+digitec.ch # Handel
+galaxus.ch # Handel
+galaxus.de # Handel
+brack.ch # Handel
+interdiscount.ch # Handel
+mediamarkt.ch # Handel
+mediamarkt.de # Handel
+migros.ch # Handel
+coop.ch # Handel
+denner.ch # Handel
+aldi-suisse.ch # Handel
+lidl.ch # Handel
+ikea.com # Handel
+zalando.ch # Handel
+zalando.de # Handel
+otto.de # Handel
+aliexpress.com # Handel
+temu.com # Handel
+shein.com # Handel
+etsy.com # Handel
+decathlon.ch # Handel
+homegate.ch # Handel
+immoscout24.ch # Handel
+autoscout24.ch # Handel
+jobs.ch # Handel
+comparis.ch # Handel
+kleinanzeigen.de # Handel
+idealo.de # Handel
+toppreise.ch # Handel
+localsearch.ch # Handel
+local.ch # Handel
+search.ch # Handel
+!
+ethz.ch # Bildung und Gesundheit
+epfl.ch # Bildung und Gesundheit
+uzh.ch # Bildung und Gesundheit
+unibe.ch # Bildung und Gesundheit
+unibas.ch # Bildung und Gesundheit
+unige.ch # Bildung und Gesundheit
+unil.ch # Bildung und Gesundheit
+switch.ch # Bildung und Gesundheit
+duden.de # Bildung und Gesundheit
+leo.org # Bildung und Gesundheit
+dict.cc # Bildung und Gesundheit
+deepl.com # Bildung und Gesundheit
+usz.ch # Bildung und Gesundheit
+insel.ch # Bildung und Gesundheit
+hug.ch # Bildung und Gesundheit
+chuv.ch # Bildung und Gesundheit
+netdoktor.de # Bildung und Gesundheit
+apotheken-umschau.de # Bildung und Gesundheit

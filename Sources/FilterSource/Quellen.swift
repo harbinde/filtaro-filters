@@ -89,12 +89,18 @@ public struct SourceRegistry: Codable, Sendable {
     public let format: Int
     public let geprueft: String
     public let hinweis: String?
+    /// Eigene Dateien neben `quellen.json`, je Zeile ein Host mit Grund (`HostListe`): über welche Hosts gewöhnliche Links laufen und
+    /// welche Websites keine Quelle als ganze Seite sperren darf.
+    public let linksOffen: String?
+    public let schutzliste: String?
     public let quellen: [SourceEntry]
 
-    public init(format: Int, geprueft: String, hinweis: String? = nil, quellen: [SourceEntry]) {
+    public init(format: Int, geprueft: String, hinweis: String? = nil, linksOffen: String? = nil, schutzliste: String? = nil, quellen: [SourceEntry]) {
         self.format = format
         self.geprueft = geprueft
         self.hinweis = hinweis
+        self.linksOffen = linksOffen
+        self.schutzliste = schutzliste
         self.quellen = quellen
     }
 
@@ -107,6 +113,10 @@ public struct SourceRegistry: Codable, Sendable {
     /// Doppelte Kennungen, Kennungen mit `@`, Quellen ohne Dateien und Ordner statt Dateien sind Fehler.
     public func pruefe() throws {
         guard format == 1 else { throw QuellenFehler.ungueltig("Format \(format) unbekannt") }
+        // Nur unterhalb von quellen.json, nie irgendwo auf der Platte.
+        for p in [linksOffen, schutzliste].compactMap(\.self) where p.isEmpty || p.hasPrefix("/") || p.split(separator: "/").contains("..") {
+            throw QuellenFehler.ungueltig("Pfad \(p) liegt ausserhalb")
+        }
         var gesehen: Set<String> = []
         for q in quellen {
             guard !q.id.isEmpty, q.id == q.id.lowercased(), !q.id.contains("@"), !q.id.contains(" ") else {
@@ -138,5 +148,11 @@ public struct SourceRegistry: Codable, Sendable {
 
 public enum QuellenFehler: Error, CustomStringConvertible {
     case ungueltig(String)
-    public var description: String { switch self { case let .ungueltig(s): "quellen.json: \(s)" } }
+    case hostliste(zeile: Int, String)
+    public var description: String {
+        switch self {
+        case let .ungueltig(s): "quellen.json: \(s)"
+        case let .hostliste(zeile, s): "Hostliste, Zeile \(zeile): \(s)"
+        }
+    }
 }

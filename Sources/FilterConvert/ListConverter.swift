@@ -74,6 +74,7 @@ private struct Run {
     let context: ConversionContext
     let home: ContentBlockerExtension
     let hideHome: ContentBlockerExtension
+    private let openLinkParents: Set<String>
 
     private var table = DomainTable()
     private var fates: [Fate?]
@@ -96,6 +97,7 @@ private struct Run {
         self.context = context
         home = input.plan.home
         hideHome = settings.hideHome[input.plan.home] ?? input.plan.home
+        openLinkParents = Set(settings.openLinkHosts.flatMap(DomainTable.parents))
         fates = Array(repeating: nil, count: input.lines.count)
     }
 
@@ -267,6 +269,23 @@ private struct Run {
         return out
     }
 
+    /// Der Host einer `$popup`-Sperre, wenn Safari zusätzlich seine Seiten sperren soll.
+    ///
+    /// Safari prüft `popup` nur bei `window.open`, mit der Adresse, die dort steht. Ein Link mit `target=_blank`, ein leeres
+    /// Fenster mit nachgereichter Adresse und jede Weiterleitung kommen als `top-document` an, und zwar gegenüber sich selbst als
+    /// eigene Partei (gemessen in `PopupTests`). Dort hilft nur eine Sperre der Seite selbst. Sie trifft auch, wer den Host von
+    /// Hand öffnet, darum nur für Hosts, von denen schon jede Unterressource gesperrt ist: Ihre Seiten sind ohnehin
+    /// unbrauchbar. Bei `window.open` bleibt es, wenn irgendeine Liste eine `$popup`-Ausnahme zum Host nennt, weil `top-document` die
+    /// öffnende Seite nicht kennt, und wenn über den Host gewöhnliche Links laufen (`ConverterSettings.openLinkHosts`).
+    private mutating func popupDocumentHost(_ b: NetworkLine, _ fullyBlocked: Set<String>) -> String? {
+        guard b.types.contains(.popup), !b.types.contains(.document), !b.important, b.party != .firstParty,
+              b.include.isEmpty, b.exclude.isEmpty, b.pattern.isWholeHost, let host = b.pattern.host, table.domain(host) != nil,
+              ([host] + DomainTable.parents(of: host)).contains(where: fullyBlocked.contains),
+              !openLinkParents.contains(host), !([host] + DomainTable.parents(of: host)).contains(where: settings.openLinkHosts.contains),
+              !context.allowsPopups(of: host) else { return nil }
+        return host
+    }
+
     /// Schreibt die Sperren der Heimat. Rückgabe: Aufhebungen für `domain=a|~sub.a`, je Netzwerkteil.
     private mutating func convertBlocks(_ blocks: [NetworkLine]) throws -> [Int: TriggerBundle] {
         let parts = settings.parts(of: home)
@@ -275,6 +294,10 @@ private struct Run {
         var important = normal, documents = normal
         var documentHosts = Array(repeating: [String](), count: parts)
         var lifts: [Int: TriggerBundle] = [:]
+        // Hosts, von denen ohnehin alles gesperrt ist, auch auf ihrer eigenen Seite.
+        let fullyBlocked = Set(blocks.lazy.filter {
+            $0.pattern.isWholeHost && $0.types.isSuperset(of: .subresources) && $0.party == nil && $0.include.isEmpty && $0.exclude.isEmpty
+        }.compactMap(\.pattern.host))
 
         for b in blocks {
             let part = parts == 1 ? 0 : b.pattern.host.map { Self.stableHash(DomainForm.registrable($0), modulo: parts) } ?? 0
@@ -284,6 +307,10 @@ private struct Run {
                 } else {
                     documents[part].add(b, types: .document, &table)
                 }
+            }
+            if let host = popupDocumentHost(b, fullyBlocked) {
+                documentHosts[part].append(host)
+                notes[.popupsAsDocuments, default: 0] += 1
             }
             if b.important { important[part].add(b, types: b.types, &table) } else { normal[part].add(b, types: b.types.subtracting(.document), &table) }
             if !b.include.isEmpty, !b.exclude.isEmpty {

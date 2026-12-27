@@ -33,8 +33,9 @@ let hilfeText = """
       --quellen <Datei>          quellen.json (Standard ./quellen.json)
       --arbeit <Ordner>          Zwischenspeicher und Hilfsdateien (Standard $FILTARO_ARBEIT oder ./arbeit)
       --ausgabe <Ordner>         Zielordner des Satzes (Standard <arbeit>/ausgabe)
-      --vorher <Ordner>          letzte Ausgabe zum Vergleich (Standard: der Ausgabeordner, falls er ein Manifest hat)
-      --ohne-vorher              ohne Vergleich
+      --vorher <Ordner>          letzte Ausgabe zum Vergleich (Standard: der Ausgabeordner, falls er ein Manifest hat). Ausdrücklich genannt,
+                                 muss dort ein lesbares Manifest liegen, sonst bricht der Lauf ab
+      --ohne-vorher              ohne Vergleich, nur für den allerersten Lauf
       --lokal <Ordner>           gegen die vorhandenen Listen laden: ein lokaler Server liefert sie wie GitHub (ein Unterordner je Quelle)
       --nur <id,id>              nur diese Quellen
       --schluessel-datei <Pfad>  Datei mit dem privaten Schlüssel (Base64, 32 Bytes); sonst FILTARO_SIGNING_KEY oder FILTARO_SIGNING_KEY_FILE
@@ -108,7 +109,7 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
     var vorher: URL? = nil
     if !a.schalter.contains("--ohne-vorher") {
         let kandidat = a.wert("--vorher").map(ordner) ?? ausgabe
-        if FileManager.default.fileExists(atPath: kandidat.appendingPathComponent("manifest.json").path) { vorher = kandidat }
+        if a.wert("--vorher") != nil || FileManager.default.fileExists(atPath: kandidat.appendingPathComponent("manifest.json").path) { vorher = kandidat }
     }
 
     let kennung = a.wert("--schluessel-id") ?? "2027a"
@@ -159,6 +160,7 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
         ladeZeitgrenze: TimeInterval(a.wert("--zeitgrenze") ?? "60") ?? 60, nur: nur, eigenerOrdner: quellen.deletingLastPathComponent(),
         log: { printErr($0) })
     optionen.testfehler = testfehler
+    optionen.vergleichPflicht = a.wert("--vorher") != nil
     return optionen
 }
 

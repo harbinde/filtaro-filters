@@ -2,6 +2,8 @@
  "format": 1,
  "geprueft": "2026-12-27",
  "hinweis": "Feste Liste erlaubter Dateien, nie ganze Ordner. hosts.txt der Liste FR ist ausdruecklich gesperrt.",
+ "linksOffen": "eigene/links-offen.txt",
+ "schutzliste": "eigene/schutzliste.txt",
  "quellen": [
   {
    "id": "easylist",
@@ -588,6 +590,34 @@
     }
    ],
    "mindestZeilen": 10
+  },
+  {
+   "format": "abp",
+   "sprache": null,
+   "kopfPflicht": [
+    "! Title: Filtaro Popunder"
+   ],
+   "aktiv": true,
+   "id": "filtaro-popunder",
+   "name": "Filtaro Popunder",
+   "kategorie": "ads",
+   "extension": "ads",
+   "lizenz": "CC BY-SA 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "autoren": "Filtaro (https://github.com/harbinde/filtaro-filters)",
+   "homepage": "https://github.com/harbinde/filtaro-filters",
+   "repo": "harbinde/filtaro-filters",
+   "zweig": "main",
+   "eigen": true,
+   "gruppen": [
+    {
+     "ordner": "eigene",
+     "dateien": [
+      "popunder.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 5
   }
  ]
 }

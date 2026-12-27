@@ -55,6 +55,8 @@ public struct Pipeline: Sendable {
         let uhr = ContinuousClock()
         let start = uhr.now
         var r = LaufErgebnis()
+        // Vor dem Laden, damit ein fehlendes Manifest nicht erst nach Minuten auffällt.
+        if bis >= .pruefen { _ = try Self.leseManifest(opt.vorherOrdner, pflicht: opt.vergleichPflicht) }
         r.geladen = try await laden()
         try pruefeTestfehler(nach: .laden)
         if bis >= .umwandeln { r.umwandlung = try await umwandeln(r.geladen!); try pruefeTestfehler(nach: .umwandeln) }
@@ -114,7 +116,11 @@ public struct Pipeline: Sendable {
             eingaben.append(ConverterInput(lines: zeilen, plan: plan))
         }
         let ergebnisse: [DetailedConversion]
-        do { ergebnisse = try await ListConverter.convertAll(eingaben, settings: opt.settings) } catch {
+        var settings = opt.settings
+        do {
+            if let pfad = opt.registry.linksOffen { settings.openLinkHosts.formUnion(try HostListe.lade(pfad, ordner: opt.eigenerOrdner).hosts) }
+            ergebnisse = try await ListConverter.convertAll(eingaben, settings: settings)
+        } catch {
             throw PipelineFehler(.umwandeln, "\(error)")
         }
         var ausblend = 0, ungueltig = 0, zeilenGesamt = 0
@@ -151,6 +157,7 @@ public struct Pipeline: Sendable {
     public func pruefen(_ u: Umwandlung) async throws -> Pruefung {
         let uhr = ContinuousClock()
         let start = uhr.now
+        try pruefeSchutzliste(u.teile)
         let einheiten = Zusammensetzer.einheiten(u.teile)
         var dateien: [GeprueftDatei] = []
         var bekannt: [String: KompilierErgebnis] = [:]
@@ -194,6 +201,18 @@ public struct Pipeline: Sendable {
         return Pruefung(dateien: dateien, wirkung: wirkung, sekunden: (uhr.now - start).seconds)
     }
 
+    /// Bricht ab, wenn eine Quelle eine der grossen Websites als ganze Seite sperren würde.
+    func pruefeSchutzliste(_ teile: [RulePart]) throws {
+        guard let pfad = opt.registry.schutzliste else { return }
+        let liste: HostListe
+        do { liste = try HostListe.lade(pfad, ordner: opt.eigenerOrdner) } catch { throw PipelineFehler(.pruefen, "\(error)") }
+        let verstoesse = Schutzliste.verstoesse(teile, hosts: liste.hosts)
+        opt.log("pruefen: Schutzliste mit \(liste.eintraege.count) Websites, \(verstoesse.count) Verstösse")
+        if !verstoesse.isEmpty {
+            throw PipelineFehler(.pruefen, "Geschützte Website als ganze Seite gesperrt: " + verstoesse.prefix(20).map(\.text).joined(separator: "; "))
+        }
+    }
+
     // MARK: Ausgeben
 
     public func ausgeben(geladen: LoadReport, umwandlung u: Umwandlung, pruefung p: Pruefung, laufSekunden: Double) async throws -> AusgabeErgebnis {
@@ -201,7 +220,7 @@ public struct Pipeline: Sendable {
             throw PipelineFehler(.ausgeben, "kein Signaturschlüssel (FILTARO_SIGNING_KEY, FILTARO_SIGNING_KEY_FILE oder --schluessel-datei)")
         }
         let jetzt = opt.jetzt()
-        let alt = Self.leseManifest(opt.vorherOrdner)
+        let alt = try Self.leseManifest(opt.vorherOrdner, pflicht: opt.vergleichPflicht)
         var angaben: [SourceID: TeilAngaben] = [:]
         var quellen: [Manifest.Quelle] = []
         var quellenBericht: [Bericht.QuelleBericht] = []
@@ -287,9 +306,14 @@ public struct Pipeline: Sendable {
         return .geschrieben(satz, zusammenfassung!)
     }
 
-    static func leseManifest(_ ordner: URL?) -> Manifest? {
-        guard let ordner, let d = try? Data(contentsOf: ordner.appendingPathComponent("manifest.json")) else { return nil }
-        return try? Manifest.lese(d)
+    /// `nil` heisst: erster Lauf, kein Vergleich. Ein unlesbares Manifest bricht immer ab, ein fehlendes, wenn der Vergleich Pflicht ist:
+    /// Sonst fiele die Sperre bei einem Einbruch still weg.
+    static func leseManifest(_ ordner: URL?, pflicht: Bool) throws -> Manifest? {
+        guard let ordner else { return nil }
+        if !pflicht, !FileManager.default.fileExists(atPath: ordner.appendingPathComponent("manifest.json").path) { return nil }
+        do { return try Manifest.lese(Data(contentsOf: ordner.appendingPathComponent("manifest.json"))) } catch {
+            throw PipelineFehler(.ausgeben, "Manifest der letzten Ausgabe nicht lesbar, ohne Vergleich wird nichts veröffentlicht: \(error)")
+        }
     }
 }
 

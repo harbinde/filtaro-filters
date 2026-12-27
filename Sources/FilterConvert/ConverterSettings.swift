@@ -34,6 +34,8 @@ public enum ConverterNote: String, CaseIterable, Sendable, Comparable {
     case droppedTypes
     /// `$popup`-Zeilen, die mit der Sperre desselben Auslösers eine Regel wurden.
     case mergedPopups
+    /// `$popup`-Zeilen, deren Host zusätzlich als Seite gesperrt ist, damit auch Links und Weiterleitungen in neue Tabs enden.
+    case popupsAsDocuments
     /// Selektoren mit verschachteltem `:has()`, umgeschrieben oder abgelehnt.
     case nestedHasRewritten, nestedHasRejected
     /// Selektoren mit unbekannter Pseudoklasse, je in einer eigenen Regel.

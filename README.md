@@ -18,6 +18,9 @@ Filterlisten, wandelt sie in Regeln für Safari um, prüft sie, signiert das Erg
   Doppelten befreit, und Regeln, die Safari nicht ausdrücken kann, sind weggelassen (`nicht-unterstuetzt.txt` im Release).
   Welche Fassung jeder Quelle eingeflossen ist, steht im Manifest und in `NOTICE.txt`.
 - **Eigene Liste:** `eigene/aufraeumen.txt` entfernt leere Werbeflächen samt Kennzeichnung, wenn die Anzeige schon gesperrt ist.
+  `eigene/popunder.txt` sperrt Skripte und Netze, die Werbung in neuen Tabs öffnen.
+- **Schutz vor falschen Sperren:** Trifft eine Quelle die Startseite einer Website aus `eigene/schutzliste.txt`, bricht der Lauf ab.
+  Über die Hosts in `eigene/links-offen.txt` laufen gewöhnliche Links, ihre Seiten werden nicht zusätzlich gesperrt.
 - **Lizenz:** Die erzeugten Regeldateien stehen unter CC BY-SA 4.0 (Texte in [LICENSES/](LICENSES/)). Der Programmcode
   (`Sources/`) ist nicht zur Weitergabe freigegeben, siehe [LICENSE](LICENSE).
 
@@ -35,6 +38,9 @@ day, converts them to Safari content blocker rules, checks them, signs the resul
   rules that Safari cannot express were left out (`nicht-unterstuetzt.txt` in the release). The revision of each source is
   recorded in the manifest and in `NOTICE.txt`.
 - **Own list:** `eigene/aufraeumen.txt` removes empty ad slots and their labels once the ad itself is blocked.
+  `eigene/popunder.txt` blocks scripts and networks that open ads in new tabs.
+- **Guards against false blocks:** the run stops if a source blocks the front page of a website in `eigene/schutzliste.txt`.
+  Ordinary links run through the hosts in `eigene/links-offen.txt`, so their pages are not blocked additionally.
 - **Licence:** the generated rule files are licensed under CC BY-SA 4.0 (texts in [LICENSES/](LICENSES/)). The program
   code (`Sources/`) is all rights reserved, see [LICENSE](LICENSE).
 
