@@ -1,0 +1,565 @@
+{
+ "format": 1,
+ "geprueft": "2026-12-27",
+ "hinweis": "Feste Liste erlaubter Dateien, nie ganze Ordner. hosts.txt der Liste FR ist ausdruecklich gesperrt.",
+ "quellen": [
+  {
+   "id": "easylist",
+   "name": "EasyList",
+   "kategorie": "ads",
+   "extension": "ads",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easylist",
+     "dateien": [
+      "easylist_adservers.txt",
+      "easylist_adservers_popup.txt",
+      "easylist_allowlist.txt",
+      "easylist_allowlist_dimensions.txt",
+      "easylist_allowlist_general_hide.txt",
+      "easylist_allowlist_popup.txt",
+      "easylist_general_block.txt",
+      "easylist_general_block_dimensions.txt",
+      "easylist_general_block_popup.txt",
+      "easylist_general_hide.txt",
+      "easylist_specific_block.txt",
+      "easylist_specific_block_popup.txt",
+      "easylist_specific_hide.txt",
+      "easylist_specific_hide_abp.txt",
+      "easylist_thirdparty.txt",
+      "easylist_thirdparty_popup.txt"
+     ]
+    },
+    {
+     "ordner": "easylist_adult",
+     "spiegel": "easylist_adult",
+     "dateien": [
+      "adult_adservers.txt",
+      "adult_adservers_popup.txt",
+      "adult_allowlist.txt",
+      "adult_allowlist_popup.txt",
+      "adult_specific_block.txt",
+      "adult_specific_block_popup.txt",
+      "adult_specific_hide.txt",
+      "adult_thirdparty.txt",
+      "adult_thirdparty_popup.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 42960,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "easyprivacy",
+   "name": "EasyPrivacy",
+   "kategorie": "privacy",
+   "extension": "privacy",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easyprivacy",
+     "dateien": [
+      "easyprivacy_allowlist.txt",
+      "easyprivacy_allowlist_international.txt",
+      "easyprivacy_general.txt",
+      "easyprivacy_general_emailtrackers.txt",
+      "easyprivacy_specific.txt",
+      "easyprivacy_specific_abp.txt",
+      "easyprivacy_specific_cname_a8net.txt",
+      "easyprivacy_specific_cname_acton.txt",
+      "easyprivacy_specific_cname_ad-ebis.txt",
+      "easyprivacy_specific_cname_adobe.txt",
+      "easyprivacy_specific_cname_at-internet.txt",
+      "easyprivacy_specific_cname_branch.txt",
+      "easyprivacy_specific_cname_commanders-act.txt",
+      "easyprivacy_specific_cname_criteo.txt",
+      "easyprivacy_specific_cname_dataunlocker.txt",
+      "easyprivacy_specific_cname_eulerian.txt",
+      "easyprivacy_specific_cname_ingenious-technologies.txt",
+      "easyprivacy_specific_cname_keyade.txt",
+      "easyprivacy_specific_cname_lead-forensics.txt",
+      "easyprivacy_specific_cname_np6.txt",
+      "easyprivacy_specific_cname_oracle.txt",
+      "easyprivacy_specific_cname_otto.txt",
+      "easyprivacy_specific_cname_plausible.txt",
+      "easyprivacy_specific_cname_tracedock.txt",
+      "easyprivacy_specific_cname_webtrekk.txt",
+      "easyprivacy_specific_cname_wizaly.txt",
+      "easyprivacy_specific_international.txt",
+      "easyprivacy_specific_perimeterx.txt",
+      "easyprivacy_specific_uBO.txt",
+      "easyprivacy_thirdparty.txt",
+      "easyprivacy_thirdparty_international.txt",
+      "easyprivacy_trackingservers.txt",
+      "easyprivacy_trackingservers_admiral.txt",
+      "easyprivacy_trackingservers_general.txt",
+      "easyprivacy_trackingservers_international.txt",
+      "easyprivacy_trackingservers_mining.txt",
+      "easyprivacy_trackingservers_notifications.txt",
+      "easyprivacy_trackingservers_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 28626,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "cookies",
+   "name": "EasyList Cookie List",
+   "kategorie": "cookies",
+   "extension": "cookies",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easylist_cookie",
+     "dateien": [
+      "easylist_cookie_allowlist.txt",
+      "easylist_cookie_allowlist_general_hide.txt",
+      "easylist_cookie_general_block.txt",
+      "easylist_cookie_general_hide.txt",
+      "easylist_cookie_international_specific_block.txt",
+      "easylist_cookie_international_specific_hide.txt",
+      "easylist_cookie_specific_block.txt",
+      "easylist_cookie_specific_hide.txt",
+      "easylist_cookie_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 12725,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "annoyance",
+   "name": "Fanboy Annoyances (Stoerelemente)",
+   "kategorie": "annoyances",
+   "extension": "annoyances",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "fanboy-addon",
+     "dateien": [
+      "fanboy_annoyance_allowlist.txt",
+      "fanboy_annoyance_allowlist_general_hide.txt",
+      "fanboy_annoyance_general_block.txt",
+      "fanboy_annoyance_general_hide.txt",
+      "fanboy_annoyance_international.txt",
+      "fanboy_annoyance_specific_block.txt",
+      "fanboy_annoyance_specific_hide.txt",
+      "fanboy_annoyance_thirdparty.txt",
+      "fanboy_sounds_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1951,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "newsletter",
+   "name": "Fanboy Newsletter Blocker",
+   "kategorie": "newsletter",
+   "extension": "annoyances",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "fanboy-addon",
+     "dateien": [
+      "fanboy_newsletter_allowlist.txt",
+      "fanboy_newsletter_allowlist_general_hide.txt",
+      "fanboy_newsletter_general_block.txt",
+      "fanboy_newsletter_general_hide.txt",
+      "fanboy_newsletter_international_block.txt",
+      "fanboy_newsletter_international_hide.txt",
+      "fanboy_newsletter_specific_ABP.txt",
+      "fanboy_newsletter_specific_block.txt",
+      "fanboy_newsletter_specific_hide.txt",
+      "fanboy_newsletter_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 2501,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "notifications",
+   "name": "Fanboy Notifications Blocker",
+   "kategorie": "newsletter",
+   "extension": "annoyances",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "fanboy-addon",
+     "dateien": [
+      "fanboy_notifications_allowlist.txt",
+      "fanboy_notifications_allowlist_general_hide.txt",
+      "fanboy_notifications_general_block.txt",
+      "fanboy_notifications_general_hide.txt",
+      "fanboy_notifications_specific_block.txt",
+      "fanboy_notifications_specific_hide.txt",
+      "fanboy_notifications_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 691,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "social",
+   "name": "Fanboy Social",
+   "kategorie": "social",
+   "extension": "social",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylist",
+   "repo": "easylist/easylist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "fanboy-addon",
+     "dateien": [
+      "fanboy_social_allowlist.txt",
+      "fanboy_social_allowlist_general_hide.txt",
+      "fanboy_social_general_block.txt",
+      "fanboy_social_general_hide.txt",
+      "fanboy_social_international.txt",
+      "fanboy_social_specific_ABP.txt",
+      "fanboy_social_specific_block.txt",
+      "fanboy_social_specific_hide.txt",
+      "fanboy_social_thirdparty.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 6981,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "de",
+   "name": "EasyList Germany",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "de",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylistgermany",
+   "repo": "easylist/easylistgermany",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easylistgermany",
+     "dateien": [
+      "easylistgermany_adservers.txt",
+      "easylistgermany_adservers_popup.txt",
+      "easylistgermany_allowlist.txt",
+      "easylistgermany_allowlist_dimensions.txt",
+      "easylistgermany_allowlist_general_hide.txt",
+      "easylistgermany_allowlist_popup.txt",
+      "easylistgermany_general_block.txt",
+      "easylistgermany_general_block_popup.txt",
+      "easylistgermany_general_hide.txt",
+      "easylistgermany_specific_block.txt",
+      "easylistgermany_specific_block_popup.txt",
+      "easylistgermany_specific_hide.txt",
+      "easylistgermany_thirdparty.txt",
+      "easylistgermany_thirdparty_popup.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 3018,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "it",
+   "name": "EasyList Italy",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "it",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylistitaly",
+   "repo": "easylist/easylistitaly",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easylistitaly",
+     "dateien": [
+      "easylistitaly_adservers.txt",
+      "easylistitaly_adservers_popup.txt",
+      "easylistitaly_allowlist.txt",
+      "easylistitaly_allowlist_dimensions.txt",
+      "easylistitaly_allowlist_general_hide.txt",
+      "easylistitaly_allowlist_popup.txt",
+      "easylistitaly_general_block.txt",
+      "easylistitaly_general_block_popup.txt",
+      "easylistitaly_general_hide.txt",
+      "easylistitaly_specific_block.txt",
+      "easylistitaly_specific_block_popup.txt",
+      "easylistitaly_specific_hide.txt",
+      "easylistitaly_thirdparty.txt",
+      "easylistitaly_thirdparty_popup.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 2107,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "es",
+   "name": "EasyList Spanish",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "es",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylistspanish",
+   "repo": "easylist/easylistspanish",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "easylistspanish",
+     "dateien": [
+      "easylistspanish_adservers.txt",
+      "easylistspanish_adservers_popup.txt",
+      "easylistspanish_allowlist.txt",
+      "easylistspanish_allowlist_dimensions.txt",
+      "easylistspanish_allowlist_general_hide.txt",
+      "easylistspanish_allowlist_popup.txt",
+      "easylistspanish_general_block.txt",
+      "easylistspanish_general_block_dimensions.txt",
+      "easylistspanish_general_block_popup.txt",
+      "easylistspanish_general_hide.txt",
+      "easylistspanish_specific_block.txt",
+      "easylistspanish_specific_block_popup.txt",
+      "easylistspanish_specific_hide.txt",
+      "easylistspanish_thirdparty.txt",
+      "easylistspanish_thirdparty_popup.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1275,
+   "kopfPflicht": [],
+   "aktiv": true
+  },
+  {
+   "id": "fr",
+   "name": "Liste FR",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "fr",
+   "format": "abp",
+   "lizenz": "CC BY-SA 3.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "autoren": "Liste FR authors (https://github.com/easylist/listefr)",
+   "homepage": "https://github.com/easylist/listefr",
+   "repo": "easylist/listefr",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "liste_fr.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 7325,
+   "kopfPflicht": [
+    "! Licence : https://creativecommons.org/licenses/by-sa/3.0/"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "al",
+   "name": "Albania and Kosovo Adblock List",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "sq",
+   "format": "abp",
+   "lizenz": "Unlicense",
+   "lizenzUrl": "https://unlicense.org/",
+   "autoren": "AnXh3L0 (https://github.com/AnXh3L0/blocklist)",
+   "homepage": "https://github.com/AnXh3L0/blocklist",
+   "repo": "AnXh3L0/blocklist",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "albanian-easylist-addition",
+     "dateien": [
+      "Albania.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 152,
+   "kopfPflicht": [
+    "! License: https://unlicense.org/"
+   ],
+   "aktiv": true
+  },
+  {
+   "format": "domainList",
+   "sprache": null,
+   "kopfPflicht": [],
+   "aktiv": true,
+   "id": "cert",
+   "name": "CERT Polska Warning List",
+   "kategorie": "malware",
+   "extension": "security",
+   "lizenz": "Free use for any purpose, including commercial (cert.pl/en/warning-list)",
+   "lizenzUrl": "https://cert.pl/en/warning-list/",
+   "autoren": "CERT Polska (https://cert.pl/en/warning-list/)",
+   "homepage": "https://cert.pl/en/warning-list/",
+   "repo": "cert.pl/warning-list",
+   "zweig": "v2",
+   "adresse": "https://hole.cert.pl/domains/v2/",
+   "nurSeite": true,
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "domains.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 60000
+  },
+  {
+   "format": "abp",
+   "sprache": null,
+   "kopfPflicht": [
+    "! License: MIT (https://mit-license.org/)"
+   ],
+   "aktiv": true,
+   "id": "scam",
+   "name": "Scam Blocklist",
+   "kategorie": "malware",
+   "extension": "security",
+   "lizenz": "MIT",
+   "lizenzUrl": "https://github.com/durablenapkin/scamblocklist/blob/master/LICENSE",
+   "autoren": "Copyright (c) 2019 durablenapkin (https://github.com/durablenapkin/scamblocklist)",
+   "homepage": "https://github.com/durablenapkin/scamblocklist",
+   "repo": "durablenapkin/scamblocklist",
+   "zweig": "master",
+   "nurSeite": true,
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "adguard.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 500
+  },
+  {
+   "format": "abp",
+   "sprache": null,
+   "kopfPflicht": [
+    "! License: https://mit-license.org/"
+   ],
+   "aktiv": true,
+   "id": "nocoin",
+   "name": "NoCoin Filter List",
+   "kategorie": "cryptoMining",
+   "extension": "security",
+   "lizenz": "MIT",
+   "lizenzUrl": "https://github.com/hoshsadiq/adblock-nocoin-list/blob/master/LICENSE",
+   "autoren": "Copyright (c) 2017 Hosh (https://github.com/hoshsadiq/adblock-nocoin-list)",
+   "homepage": "https://github.com/hoshsadiq/adblock-nocoin-list",
+   "repo": "hoshsadiq/adblock-nocoin-list",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "nocoin.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 200
+  },
+  {
+   "format": "hosts",
+   "sprache": null,
+   "kopfPflicht": [],
+   "aktiv": true,
+   "id": "sinfonietta",
+   "name": "Sinfonietta hostfiles (pornography-hosts)",
+   "kategorie": "adult",
+   "extension": "security",
+   "lizenz": "MIT",
+   "lizenzUrl": "https://github.com/Sinfonietta/hostfiles/blob/master/LICENSE",
+   "autoren": "Copyright (c) 2016 Sinfonietta (https://github.com/Sinfonietta/hostfiles)",
+   "homepage": "https://github.com/Sinfonietta/hostfiles",
+   "repo": "Sinfonietta/hostfiles",
+   "zweig": "master",
+   "nurSeite": true,
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "pornography-hosts"
+     ]
+    }
+   ],
+   "mindestZeilen": 30000
+  }
+ ]
+}

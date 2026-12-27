@@ -1,0 +1,8 @@
+Copyright (c) 2026 harbinde. All rights reserved.
+
+The source code in this repository (Sources/, Package.swift, .github/) may be read,
+but it may not be copied, changed or distributed without written permission.
+
+The generated rule files, the manifest and the other data published as releases are
+licensed under CC BY-SA 4.0 (see ATTRIBUTION.md and LICENSES/). The lists they are
+derived from keep their own licences (see ATTRIBUTION.md).

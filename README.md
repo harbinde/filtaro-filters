@@ -1,0 +1,39 @@
+# filtaro-filters
+
+**Deutsch** · [English](#english)
+
+Filterdaten für die App Filtaro (Werbeblocker für Safari). Eine Aktion in diesem Repository lädt jeden Tag öffentliche
+Filterlisten, wandelt sie in Regeln für Safari um, prüft sie, signiert das Ergebnis und veröffentlicht es als Release.
+
+- **Neuster Stand:** https://github.com/harbinde/filtaro-filters/releases/latest/download/manifest.json
+- **Unterschrift:** `manifest.sig` neben dem Manifest, Ed25519 über genau die Bytes von `manifest.json`.
+- **Öffentliche Schlüssel** (Base64, 32 Bytes):
+
+  | Kennung | Schlüssel |
+  |---|---|
+  | aktuell (`2027a`) | `0wtZsJm8ievFbMLvOcn+H9sifxQ+RXUN00qKrWi9gPI=` |
+  | Reserve (`2027b`) | `KEzBmYhEXKKpbvm33Oxat785ft8MuhcNOuUrbPvBcoQ=` |
+
+- **Quellen und Lizenzen:** siehe [ATTRIBUTION.md](ATTRIBUTION.md). Die Listen wurden umgewandelt, zusammengeführt, von
+  Doppelten befreit, und Regeln, die Safari nicht ausdrücken kann, sind weggelassen (`nicht-unterstuetzt.txt` im Release).
+  Welche Fassung jeder Quelle eingeflossen ist, steht im Manifest und in `NOTICE.txt`.
+- **Lizenz:** Die erzeugten Regeldateien stehen unter CC BY-SA 4.0 (Texte in [LICENSES/](LICENSES/)). Der Programmcode
+  (`Sources/`) ist nicht zur Weitergabe freigegeben, siehe [LICENSE](LICENSE).
+
+Bauen: `swift build -c release --product filtaro-filter` (macOS 26, Swift 6.2). `filtaro-filter hilfe` zeigt die Befehle.
+
+## English
+
+Filter data for the Filtaro app (an ad blocker for Safari). A workflow in this repository downloads public filter lists every
+day, converts them to Safari content blocker rules, checks them, signs the result and publishes it as a release.
+
+- **Latest set:** https://github.com/harbinde/filtaro-filters/releases/latest/download/manifest.json
+- **Signature:** `manifest.sig` next to the manifest, Ed25519 over the exact bytes of `manifest.json`.
+- **Public keys** (Base64, 32 bytes): see the table above.
+- **Sources and licences:** see [ATTRIBUTION.md](ATTRIBUTION.md). The lists were converted, merged and de-duplicated, and
+  rules that Safari cannot express were left out (`nicht-unterstuetzt.txt` in the release). The revision of each source is
+  recorded in the manifest and in `NOTICE.txt`.
+- **Licence:** the generated rule files are licensed under CC BY-SA 4.0 (texts in [LICENSES/](LICENSES/)). The program
+  code (`Sources/`) is all rights reserved, see [LICENSE](LICENSE).
+
+Build: `swift build -c release --product filtaro-filter` (macOS 26, Swift 6.2). `filtaro-filter hilfe` lists the commands.

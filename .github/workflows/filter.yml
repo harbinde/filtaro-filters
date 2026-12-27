@@ -1,0 +1,167 @@
+# Tägliche Filter-Aktion.
+#
+# Ablauf: Programm bauen, Zwischenspeicher und letzte Ausgabe holen, prüfen (ohne Schlüssel), dann ausgeben und signieren (mit
+# Schlüssel, nur in diesem einen Schritt) und als Release veröffentlichen: zuerst die Teile, zuletzt Manifest und Unterschrift.
+# Bei einem Fehler wird ein Issue angelegt und nichts veröffentlicht. Nichts geändert (Exit-Code 10) ist kein Fehler und gibt kein
+# Release. Nach jedem guten Lauf schreibt die Aktion eine kleine Datei (status.json) als Commit: GitHub schaltet geplante Läufe
+# in Repositories ohne Aktivität nach 60 Tagen ab.
+name: Filter
+
+on:
+  schedule:
+    # Krumme Minute: GitHub verzögert oder verwirft Läufe zur vollen Stunde.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      freigabe:
+        description: "Einbruch oder Zuwachs von Hand freigeben, etwa «easylist@ads=52000» (mehrere durch Leerzeichen)"
+        required: false
+        default: ""
+      groessen_freigabe:
+        description: "Quellen, die ausserhalb von 50 bis 200 % der letzten Grösse liegen dürfen (Kennungen durch Leerzeichen)"
+        required: false
+        default: ""
+      testfehler:
+        description: "Nur zum Prüfen der Abwehr: nach dieser Stufe absichtlich scheitern (laden, umwandeln oder pruefen)"
+        required: false
+        default: ""
+
+# Nur ein Lauf zugleich, ein laufender wird nicht abgebrochen.
+concurrency:
+  group: filter
+  cancel-in-progress: false
+
+# Ohne Rechte, solange der Auftrag nichts anderes verlangt.
+permissions: {}
+
+env:
+  BASIS_URL: https://github.com/${{ github.repository }}/releases/download
+  SCHLUESSEL_ID: "2027a"
+  BEHALTEN: "14"
+
+jobs:
+  filter:
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: veroeffentlichung   # eigenes Environment: Das Secret FILTARO_SIGNING_KEY gehört nur ihm
+    permissions:
+      contents: write   # Release und Statusdatei
+      issues: write     # Meldung bei Fehler
+    steps:
+      # Die einzige Aktion von Dritten neben dem Zwischenspeicher, beide auf einen festen Commit gesetzt.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Programm bauen
+        run: |
+          swift --version
+          swift build -c release --product filtaro-filter
+          echo "PROGRAMM=$(swift build -c release --show-bin-path)/filtaro-filter" >> "$GITHUB_ENV"
+
+      # Letzter guter Stand der geladenen Listen, falls eine Quelle heute nicht erreichbar ist. Bleibt für Dritte unsichtbar und
+      # verfällt von selbst nach 7 Tagen ohne Zugriff, genau wie die Frist für veraltete Quellen.
+      - name: Zwischenspeicher holen
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: arbeit/cache
+          key: listen-${{ github.run_id }}
+          restore-keys: listen-
+
+      - name: Letzte Ausgabe holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p arbeit vorher
+          # Nur das Manifest wird für den Vergleich gebraucht.
+          gh release download --pattern manifest.json --dir vorher || echo "noch kein Release"
+
+      - name: Prüfen (ohne Schlüssel)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # nur für die Anfrage nach dem Commit an api.github.com
+          GROESSEN_FREIGABE: ${{ inputs.groessen_freigabe }}
+          TESTFEHLER: ${{ inputs.testfehler }}
+        run: |
+          set +e
+          args=()
+          for g in $GROESSEN_FREIGABE; do args+=(--groessen-freigabe "$g"); done
+          if [ -n "$TESTFEHLER" ]; then args+=(--testfehler "$TESTFEHLER"); fi
+          "$PROGRAMM" pruefen --quellen quellen.json --arbeit arbeit --ausgabe ausgabe --vorher vorher ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/pruefen.log
+          code=${PIPESTATUS[0]}
+          echo "pruefen: Exit-Code $code"
+          exit $code
+
+      - name: Ausgeben und signieren (mit Schlüssel)
+        id: ausgeben
+        env:
+          FILTARO_SIGNING_KEY: ${{ secrets.FILTARO_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          FREIGABE: ${{ inputs.freigabe }}
+          GROESSEN_FREIGABE: ${{ inputs.groessen_freigabe }}
+        run: |
+          set +e
+          args=()
+          for f in $FREIGABE; do args+=(--freigabe "$f"); done
+          for g in $GROESSEN_FREIGABE; do args+=(--groessen-freigabe "$g"); done
+          # {VERSION} setzt das Programm selbst ein, sobald die Versionsnummer feststeht.
+          "$PROGRAMM" alles --quellen quellen.json --arbeit arbeit --ausgabe ausgabe --vorher vorher \
+            --schluessel-id "$SCHLUESSEL_ID" --basis-url "$BASIS_URL/v{VERSION}" ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/alles.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" = "10" ]; then
+            echo "veroeffentlichen=nein" >> "$GITHUB_OUTPUT"
+            echo "version=$(sed -n 's/.*"version" : \([0-9]*\).*/\1/p' vorher/manifest.json | head -1)" >> "$GITHUB_OUTPUT"
+            echo "Nichts geändert, kein Release."
+            exit 0
+          fi
+          if [ "$code" != "0" ]; then exit $code; fi
+          echo "veroeffentlichen=ja" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -n 's/.*"version" : \([0-9]*\).*/\1/p' ausgabe/manifest.json | head -1)" >> "$GITHUB_OUTPUT"
+
+      - name: Veröffentlichen (zuerst die Teile, zuletzt das Manifest)
+        if: steps.ausgeben.outputs.veroeffentlichen == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ausgeben.outputs.version }}
+        run: |
+          set -e
+          # Ein Entwurf von einem früher gescheiterten Lauf mit derselben Version wird ersetzt.
+          if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null || true)" = "true" ]; then
+            gh release delete "v$VERSION" --yes --cleanup-tag
+          fi
+          gh release create "v$VERSION" --draft --title "Filterstand $VERSION" --notes-file ausgabe/bericht.md
+          gh release upload "v$VERSION" ausgabe/*.ftr.z ausgabe/bericht.json ausgabe/bericht.md ausgabe/nicht-unterstuetzt.txt ausgabe/NOTICE.txt
+          gh release upload "v$VERSION" ausgabe/manifest.json ausgabe/manifest.sig
+          gh release edit "v$VERSION" --draft=false --latest
+
+      - name: Alte Releases aufräumen
+        if: steps.ausgeben.outputs.veroeffentlichen == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 200 --json tagName,publishedAt,isDraft \
+            --jq "[.[] | select(.isDraft | not) | select(.tagName | startswith(\"v\"))] | sort_by(.publishedAt) | reverse | .[$BEHALTEN:] | .[].tagName" \
+            | while read -r tag; do
+                echo "entferne $tag"
+                gh release delete "$tag" --yes --cleanup-tag
+              done
+
+      # Hält die geplanten Läufe am Leben (siehe oben) und zeigt, wann der letzte gute Lauf war.
+      - name: Stand festhalten
+        env:
+          VERSION: ${{ steps.ausgeben.outputs.version }}
+          ERGEBNIS: ${{ steps.ausgeben.outputs.veroeffentlichen == 'ja' && 'veroeffentlicht' || 'unveraendert' }}
+        run: |
+          printf '{\n "letzterLauf": "%s",\n "ergebnis": "%s",\n "version": %s\n}\n' "$(date -u +%F)" "$ERGEBNIS" "${VERSION:-0}" > status.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          if git diff --cached --quiet; then echo "status.json unverändert"; else
+            git commit -m "Stand $(date -u +%F)"
+            git push
+          fi
+
+      - name: Bei Fehler melden
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Filter-Lauf fehlgeschlagen ($(date -u +%F))" \
+            --body "Der Lauf vom $(date -u +%FT%TZ) ist fehlgeschlagen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Es wurde nichts veröffentlicht; die Apps behalten den letzten Stand."
