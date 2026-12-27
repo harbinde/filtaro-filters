@@ -35,7 +35,7 @@ public final class LokalerSpiegel: @unchecked Sendable {
     public init(registry: SourceRegistry, listen: URL, commitDatum: String = "2026-12-27T01:02:03Z") throws {
         datum = commitDatum
         var je: [String: [(String, Data)]] = [:]
-        for q in registry.quellen {
+        for q in registry.quellen where !q.eigen {
             if q.adresse != nil {
                 // Quelle ohne Repo: liegt unter /direkt/<Kennung>/<Datei>
                 for g in q.gruppen {

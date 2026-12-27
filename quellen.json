@@ -560,6 +560,34 @@
     }
    ],
    "mindestZeilen": 30000
+  },
+  {
+   "format": "abp",
+   "sprache": null,
+   "kopfPflicht": [
+    "! Title: Filtaro Aufräumen"
+   ],
+   "aktiv": true,
+   "id": "filtaro",
+   "name": "Filtaro Aufräumen",
+   "kategorie": "ads",
+   "extension": "regional",
+   "lizenz": "CC BY-SA 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "autoren": "Filtaro (https://github.com/harbinde/filtaro-filters)",
+   "homepage": "https://github.com/harbinde/filtaro-filters",
+   "repo": "harbinde/filtaro-filters",
+   "zweig": "main",
+   "eigen": true,
+   "gruppen": [
+    {
+     "ordner": "eigene",
+     "dateien": [
+      "aufraeumen.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 10
   }
  ]
 }

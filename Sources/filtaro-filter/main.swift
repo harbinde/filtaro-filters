@@ -156,7 +156,7 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
         basisURL: a.wert("--basis-url") ?? "https://filters.invalid/release/", kompilierer: kompilierer, budget: budget, freigaben: freigaben,
         groessenFreigabe: Set(a.werte["--groessen-freigabe"] ?? []), rohAusgeben: a.schalter.contains("--roh"),
         wirkungsfaelle: !a.schalter.contains("--ohne-wirkung"), ladeVersuche: Int(a.wert("--versuche") ?? "3") ?? 3, ladePause: pause,
-        ladeZeitgrenze: TimeInterval(a.wert("--zeitgrenze") ?? "60") ?? 60, nur: nur,
+        ladeZeitgrenze: TimeInterval(a.wert("--zeitgrenze") ?? "60") ?? 60, nur: nur, eigenerOrdner: quellen.deletingLastPathComponent(),
         log: { printErr($0) })
     optionen.testfehler = testfehler
     return optionen

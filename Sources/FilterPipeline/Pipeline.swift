@@ -78,7 +78,7 @@ public struct Pipeline: Sendable {
         guard !opt.registry.aktive.isEmpty else { throw PipelineFehler(.laden, "keine aktive Quelle in quellen.json") }
         let lader = SourceLoader(
             herkunft: opt.herkunft, cacheOrdner: opt.cacheOrdner, zeitgrenze: opt.ladeZeitgrenze, versuche: opt.ladeVersuche,
-            pause: opt.ladePause, groessenFreigabe: opt.groessenFreigabe, jetzt: opt.jetzt)
+            pause: opt.ladePause, groessenFreigabe: opt.groessenFreigabe, jetzt: opt.jetzt, eigenerOrdner: opt.eigenerOrdner)
         do {
             let r = try await lader.load(opt.registry, nur: opt.nur)
             for q in r.sources {

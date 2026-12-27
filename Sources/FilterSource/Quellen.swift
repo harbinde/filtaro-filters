@@ -51,16 +51,20 @@ public struct SourceEntry: Codable, Sendable, Hashable {
     /// Nur die Seite sperren: Aus jeder Sperre wird eine Sperre des Hauptdokuments, Unterressourcen bleiben frei. So wird aus einer
     /// Liste voller Domains wenige Regeln.
     public let nurSeite: Bool
+    /// Eigene Liste: Die Dateien liegen im selben Repo wie `quellen.json`, die Pfade gelten ab ihrem Ordner. Nichts wird geladen und
+    /// nichts zwischengespeichert, `repo` und `zweig` sind nur Namen. Kennung des Standes ist die Prüfsumme des Inhalts, sein
+    /// Datum die Kopfzeile `! Stand: JJJJ-MM-TT`.
+    public let eigen: Bool
 
     public init(
         id: String, name: String, kategorie: String, extension: ContentBlockerExtension, sprache: String?, format: SourceFormat, lizenz: String,
         lizenzUrl: String, autoren: String, homepage: String, repo: String, zweig: String, gruppen: [SourceGroup], mindestZeilen: Int,
-        kopfPflicht: [String], aktiv: Bool, adresse: String? = nil, nurSeite: Bool = false
+        kopfPflicht: [String], aktiv: Bool, adresse: String? = nil, nurSeite: Bool = false, eigen: Bool = false
     ) {
         self.id = id; self.name = name; self.kategorie = kategorie; self.extension = `extension`; self.sprache = sprache; self.format = format
         self.lizenz = lizenz; self.lizenzUrl = lizenzUrl; self.autoren = autoren; self.homepage = homepage; self.repo = repo; self.zweig = zweig
         self.gruppen = gruppen; self.mindestZeilen = mindestZeilen; self.kopfPflicht = kopfPflicht; self.aktiv = aktiv
-        self.adresse = adresse; self.nurSeite = nurSeite
+        self.adresse = adresse; self.nurSeite = nurSeite; self.eigen = eigen
     }
 
     public init(from decoder: any Decoder) throws {
@@ -74,6 +78,7 @@ public struct SourceEntry: Codable, Sendable, Hashable {
         gruppen = try c.decode([SourceGroup].self, forKey: .gruppen); mindestZeilen = try c.decode(Int.self, forKey: .mindestZeilen)
         kopfPflicht = try c.decode([String].self, forKey: .kopfPflicht); aktiv = try c.decode(Bool.self, forKey: .aktiv)
         adresse = try c.decodeIfPresent(String.self, forKey: .adresse); nurSeite = try c.decodeIfPresent(Bool.self, forKey: .nurSeite) ?? false
+        eigen = try c.decodeIfPresent(Bool.self, forKey: .eigen) ?? false
     }
 
     public var sourceID: SourceID { SourceID(id) }
@@ -110,6 +115,13 @@ public struct SourceRegistry: Codable, Sendable {
             guard gesehen.insert(q.id).inserted else { throw QuellenFehler.ungueltig("Kennung \(q.id) doppelt") }
             if let a = q.adresse, !(a.hasPrefix("https://") && a.hasSuffix("/")) {
                 throw QuellenFehler.ungueltig("\(q.id): adresse muss mit https:// beginnen und mit / enden")
+            }
+            if q.eigen {
+                guard q.adresse == nil else { throw QuellenFehler.ungueltig("\(q.id): eigene Liste mit adresse") }
+                // Nur unterhalb von quellen.json, nie irgendwo auf der Platte.
+                for g in q.gruppen where g.ordner.hasPrefix("/") || g.ordner.split(separator: "/").contains("..") {
+                    throw QuellenFehler.ungueltig("\(q.id): Ordner \(g.ordner) liegt ausserhalb")
+                }
             }
             guard q.dateiAnzahl > 0 else { throw QuellenFehler.ungueltig("\(q.id): keine Dateien") }
             for d in q.gruppen.flatMap(\.dateien) where d.isEmpty || d.contains("/") || d.hasPrefix(".") {

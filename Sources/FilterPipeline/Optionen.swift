@@ -25,6 +25,8 @@ public enum Stufe: Int, Comparable, Sendable, CaseIterable {
 public struct PipelineOptionen: Sendable {
     public var registry: SourceRegistry
     public var herkunft: Herkunft
+    /// Ordner von `quellen.json`: Hier liegen die eigenen Listen.
+    public var eigenerOrdner: URL?
     /// Zwischenspeicher der geladenen Listen.
     public var cacheOrdner: URL
     /// Hilfsdateien (Kompilieren).
@@ -67,7 +69,7 @@ public struct PipelineOptionen: Sendable {
         ziele: [ContentBlockerExtension] = [.ads, .privacy, .regional, .cookies, .annoyances, .social],
         budget: RuleBudget = .standard, freigaben: [String: Int] = [:], groessenFreigabe: Set<String> = [],
         hoechstAnteilUngueltigeSelektoren: Double = 0.005, rohAusgeben: Bool = false, wirkungsfaelle: Bool = true,
-        ladeVersuche: Int = 3, ladePause: Duration = .seconds(5), ladeZeitgrenze: TimeInterval = 60, nur: Set<String>? = nil,
+        ladeVersuche: Int = 3, ladePause: Duration = .seconds(5), ladeZeitgrenze: TimeInterval = 60, nur: Set<String>? = nil, eigenerOrdner: URL? = nil,
         log: @escaping @Sendable (String) -> Void = { _ in }
     ) {
         self.registry = registry
@@ -94,6 +96,7 @@ public struct PipelineOptionen: Sendable {
         self.ladePause = ladePause
         self.ladeZeitgrenze = ladeZeitgrenze
         self.nur = nur
+        self.eigenerOrdner = eigenerOrdner
         self.log = log
     }
 }

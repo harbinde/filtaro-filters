@@ -17,6 +17,7 @@ Filterlisten, wandelt sie in Regeln für Safari um, prüft sie, signiert das Erg
 - **Quellen und Lizenzen:** siehe [ATTRIBUTION.md](ATTRIBUTION.md). Die Listen wurden umgewandelt, zusammengeführt, von
   Doppelten befreit, und Regeln, die Safari nicht ausdrücken kann, sind weggelassen (`nicht-unterstuetzt.txt` im Release).
   Welche Fassung jeder Quelle eingeflossen ist, steht im Manifest und in `NOTICE.txt`.
+- **Eigene Liste:** `eigene/aufraeumen.txt` entfernt leere Werbeflächen samt Kennzeichnung, wenn die Anzeige schon gesperrt ist.
 - **Lizenz:** Die erzeugten Regeldateien stehen unter CC BY-SA 4.0 (Texte in [LICENSES/](LICENSES/)). Der Programmcode
   (`Sources/`) ist nicht zur Weitergabe freigegeben, siehe [LICENSE](LICENSE).
 
@@ -33,6 +34,7 @@ day, converts them to Safari content blocker rules, checks them, signs the resul
 - **Sources and licences:** see [ATTRIBUTION.md](ATTRIBUTION.md). The lists were converted, merged and de-duplicated, and
   rules that Safari cannot express were left out (`nicht-unterstuetzt.txt` in the release). The revision of each source is
   recorded in the manifest and in `NOTICE.txt`.
+- **Own list:** `eigene/aufraeumen.txt` removes empty ad slots and their labels once the ad itself is blocked.
 - **Licence:** the generated rule files are licensed under CC BY-SA 4.0 (texts in [LICENSES/](LICENSES/)). The program
   code (`Sources/`) is all rights reserved, see [LICENSE](LICENSE).
 

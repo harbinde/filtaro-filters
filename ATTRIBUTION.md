@@ -18,6 +18,7 @@ You may use, change and share them, including commercially, under its terms.
 | Sinfonietta hostfiles (`pornography-hosts`) | Copyright (c) 2016 Sinfonietta (https://github.com/Sinfonietta/hostfiles) | MIT, see LICENSES/MIT.txt | converted |
 | Scam Blocklist | Copyright (c) 2019 durablenapkin (https://github.com/durablenapkin/scamblocklist) | MIT, see LICENSES/MIT.txt | converted |
 | Warning List | CERT Polska (https://cert.pl/en/warning-list/) | free use, including commercial | converted |
+| Filtaro Aufräumen (`eigene/aufraeumen.txt`, empty ad slots and their labels) | this project | CC BY-SA 4.0 | own list, converted |
 
 The list authors are not affiliated with this project and do not endorse it.
 The rules are provided as is, without warranty of any kind.

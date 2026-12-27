@@ -1,0 +1,122 @@
+[Adblock Plus 2.0]
+! Title: Filtaro Aufräumen
+! Stand: 2026-12-27
+! License: https://creativecommons.org/licenses/by-sa/4.0/
+!
+! Entfernt leere Werbeflächen samt ihrer Kennzeichnung («Werbung», «Publicité» …), wenn die Anzeige schon gesperrt ist. Eigene Regeln,
+! gefunden mit Scripts/aufraeumen/suchlauf.mjs. Grundsätze:
+! - Nur Kästen, in denen nichts anderes steht: Der Werbeplatz ist das einzige Kind (`:only-child`), oder ein Inhalt schliesst die Regel aus.
+! - Nie `:has(+ …)` oder `:has(~ …)`, und allgemein nie `:has(> :only-child > …)`: WebKit prüft sie bei jeder Änderung der Seite neu.
+!   Gemessen mit Scripts/aufraeumen/ladezeit.swift: mit `div:has(+ div > …)` dauern 300 Einfügungen auf einer grossen Seite 19 s statt 0,02 s.
+! - Merkmale der Werbetechnik (`data-ad-unit-id`, Kennungen der Vermarkter) statt Klassennamen, die bei jeder Fassung der Website neu entstehen.
+! - Kennzeichnungen an sichtbaren bezahlten Beiträgen bleiben stehen. Randspalten bleiben auch, wenn ihr Wegfall den Artikel verschieben würde.
+!
+! ---------- Allgemein ----------
+! Hülle um einen Werbeplatz mit Kennung von Google Ad Manager. Auf oe24.at trägt sie das Raster der Seite.
+~oe24.at##:is(div, aside, section):has(> [data-ad-unit-id]:only-child)
+! Hülle mit fest reservierter Höhe um einen Platz von Google. Die Höhe im Attribut gehört dazu: Ohne sie könnte die Hülle ein Absatz sein.
+##[style*="min-height"]:has(> [id^="div-gpt-ad"]:only-child)
+##[style*="min-height"]:has(> .adsbygoogle):not(:has(> :not(ins, script)))
+! Audienzz, Vermarkter vieler Schweizer Zeitungen
+##[id^="adnz_"]
+##[id^="adnzz_"]
+!
+! ---------- Schweiz ----------
+! 20 Minuten: Kasten aus Kennzeichnung und Fläche, dazu die Hüllen mit eigenem Abstand. Die Hülle des obersten Platzes bleibt stehen (leer und
+! ohne Höhe): Sie ist eine Zeile im Raster der Startseite, ohne sie rutscht ein Artikel in eine zu schmale Spalte.
+20min.ch##div:has(> :last-child:nth-child(2) > [data-ad-unit-id]:only-child):not(:has(p, a, h2, img, button, main))
+20min.ch##aside:has([data-ad-unit-id]:not([data-ad-unit-id*="/inside-top/"])):not(:has(p, a, h2, img, button, main))
+20min.ch##div:has(> aside > div > div > [data-ad-unit-id]):not(:has(p, a, h2, img, button, main, [data-ad-unit-id*="/inside-top/"]))
+20min.ch##div[type="ad"]
+! Blick
+blick.ch##aside[class*="slot-code-"]
+blick.ch##[class*="SideAd-sc-"]
+blick.ch##[class*="SwiperSlide-sc-"]:has(> [class*="AdSlide"]:only-child)
+! Nau: Werbeplätze ohne Namen, erkennbar an der festen Höhe zum Mitlaufen
+nau.ch##[data-sticky-height]
+! NZZ: leere Zelle zwischen den Empfehlungen
+nzz.ch##[data-source-element-widget]:has([id^="adnz"]):not(:has(p, a, img))
+! Watson: Karte, in der nur ein bezahlter Teaser stand
+watson.ch##.watson-card:has(> .teaser_type_paid_content:only-child)
+! Bluewin
+bluewin.ch##.shell:has(> [data-ad-position]:only-child)
+bluewin.ch##div:has(> .shell:only-child > [data-ad-position]:only-child)
+bluewin.ch##.block:has(> :only-child > :only-child > .shell:only-child > [data-ad-position])
+! Le Temps, Weltwoche, Südostschweiz
+letemps.ch##.topad
+weltwoche.ch##.ad_bta
+suedostschweiz.ch##aside[aria-label^="Werbung"]
+suedostschweiz.ch##[data-testid="native-ads-block"]
+suedostschweiz.ch##.ad-front-divider-toplevel
+! persoenlich.com
+persoenlich.com##:is(.column, .noprint, .row):has(> [id^="ring-slot"]:only-child)
+persoenlich.com##.row:has(> .column:only-child > [id^="ring-slot"]:only-child)
+persoenlich.com##.noprint:has(> .row:only-child > div:only-child > [id^="ring-slot"]:only-child)
+persoenlich.com##.column:has(> [id^="ring-slot"]:first-child + [id^="ring-slot"]:last-child)
+! Ticinonline
+tio.ch##[class*="col-"]:has(> .ad:only-child)
+! MeteoNews
+meteonews.ch##.wrbng
+! Tutti und Anibis: Plätze auf der Startseite und zwischen den Suchergebnissen, zwei und vier Hüllen weit
+tutti.ch,anibis.ch##.MuiBox-root:has(> :only-child > [data-ad-unit-id]:only-child)
+tutti.ch,anibis.ch##.MuiBox-root:has(> :only-child > :only-child > :only-child > [id^="srp-inside-full"]:only-child)
+! Homegate
+homegate.ch##[data-ad-unit-id][class*="bottomAd"]
+!
+! ---------- Deutschland und Österreich ----------
+spiegel.de##[data-advertisement]
+spiegel.de##div:has(> div > [data-advertisement][data-placement="pos_footer"])
+spiegel.de##[data-area="block>marketplace"]:has([data-target-id^="hp-topbox"]:empty)
+spiegel.de##[data-area="block>adobe_target"]:has([data-target-id]:empty)
+n-tv.de##[class*="Ada_mobile__"]
+wetter.com##[class*="_adSlot"]
+wetter.com##section:has(> [class*="_adSlot"]:only-child)
+chefkoch.de##div:has(> spark-ad:only-child)
+chefkoch.de##div:has(> qmn-ad:only-child)
+chefkoch.de##[class*="ds-col-"]:has(> .ad-wrapper:only-child)
+chefkoch.de##.recipesOfTheDay__ad-container
+chip.de##.Outstream-Native
+t-online.de##.js-commercial-stream-item
+t-online.de##[data-testid="Stage"]:has(.hide-without-visible-ad):not(:has(img))
+krone.at##.gpt__placeholder
+krone.at##.container:has(> .gpt__placeholder):not(:has(p, a, img))
+krone.at##.c_html-snippet:has(krone-top-deals:empty)
+krone.at##section:has(> .gpt__placeholder:only-child)
+oe24.at##.sidebar:has(> [data-testid="ad-placeholder"]):not(:has(a))
+oe24.at##.keen-slider__slide:has(.adSlotAdition):not(:has(a))
+!
+! ---------- Frankreich, Italien, Spanien ----------
+20minutes.fr##.c-placeolder--ban
+20minutes.fr##section:has(> .c-placeolder--ban:only-child)
+20minutes.fr##scroll2feedplaceholder
+ouest-france.fr##div:has(> [id^="taboola-"]:only-child)
+ouest-france.fr##.feed-taboola
+ouest-france.fr##div:has(> #ultimedia_wrapper_mobile:empty)
+corriere.it###rcsad_TopLeft_wrapper
+corriere.it##.media-group:has(> .card--adv:only-child)
+ilmeteo.it###banner-mnz-top
+ilmeteo.it##[id^="banner-mnz-middle"]
+ilmeteo.it##.block:has(> .content > .div_adv300:only-child)
+ilmeteo.it##.block:has(> .content > .OUTBRAIN)
+marca.com##.ue-c-ad
+marca.com##[class*="secondary-column-item"]:has(> .ue-c-ad:only-child)
+marca.com##[class*="secondary-column-extra"]:has(> :only-child > .ue-c-ad:only-child)
+marca.com##.ue-l-cover-grid__column:has(.ue-c-ad):not(:has(p, a, img, h2))
+marca.com##.ue-l-cover-grid:has(.ad-item):not(:has(p, a, img, h2))
+!
+! ---------- Kosovo und Albanien ----------
+telegrafi.com##.placeholder-a-block
+telegrafi.com##.leaderboard-topbar
+telegrafi.com##.container:has(> .rw-slot):not(:has(p, a))
+telegrafi.com##div:has(> [data-pap-widget="promo-article"]:empty)
+telegrafi.com##.widget:has(> [data-sender="telegrafi"]:only-child)
+indeksonline.net##li:has(> .ad:only-child)
+balkanweb.com##.news-block-ad-wrapper
+top-channel.tv##.adGroupWrapper
+top-channel.tv##.singleAdWrapper
+!
+! ---------- Grossbritannien und USA ----------
+independent.co.uk##[data-mos-ad]
+independent.co.uk##.column:has(> [data-mos-ad]:only-child)
+independent.co.uk##div:has(> #deeper-dive-container[hidden]:only-child)
+cnn.com##[class*="ad-slot-rail"]

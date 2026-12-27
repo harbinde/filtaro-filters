@@ -101,11 +101,13 @@ public struct SourceLoader: Sendable {
     public var jetzt: @Sendable () -> Date
     /// Token für die GitHub-API (60 Anfragen je Stunde ohne, 1000 mit). Geht nur an `api.github.com`, nie an Rohdateien oder andere Hosts.
     public var apiToken: String?
+    /// Ordner von `quellen.json`: Hier liegen die eigenen Listen (`eigen`).
+    public var eigenerOrdner: URL?
 
     public init(
         herkunft: Herkunft = .github, cacheOrdner: URL, zeitgrenze: TimeInterval = 60, versuche: Int = 3, pause: Duration = .seconds(5),
         maxAlterTage: Int = 7, groessenFreigabe: Set<String> = [], jetzt: @escaping @Sendable () -> Date = { Date() },
-        apiToken: String? = ProcessInfo.processInfo.environment["GITHUB_TOKEN"]
+        apiToken: String? = ProcessInfo.processInfo.environment["GITHUB_TOKEN"], eigenerOrdner: URL? = nil
     ) {
         self.herkunft = herkunft
         self.cacheOrdner = cacheOrdner
@@ -116,6 +118,7 @@ public struct SourceLoader: Sendable {
         self.groessenFreigabe = groessenFreigabe
         self.jetzt = jetzt
         self.apiToken = apiToken
+        self.eigenerOrdner = eigenerOrdner
     }
 
     public func load(_ registry: SourceRegistry, nur: Set<String>? = nil) async throws -> LoadReport {
@@ -125,6 +128,7 @@ public struct SourceLoader: Sendable {
         var out: [LoadedSource] = []
         var meldungen: [String] = []
         for entry in registry.aktive where nur == nil || nur!.contains(entry.id) {
+            if entry.eigen { out.append(try eigene(entry)); continue }
             let vorher = leseStand(entry)
             do {
                 let geladen: LoadedSource
@@ -169,6 +173,39 @@ public struct SourceLoader: Sendable {
             }
         }
         return LoadReport(sources: out, meldungen: meldungen)
+    }
+
+    // MARK: Eigene Listen
+
+    /// Liest eine eigene Liste neben `quellen.json`. Ohne Rückgriff auf einen früheren Stand: Fehlt die Datei oder taugt sie nicht, ist
+    /// das ein Fehler im eigenen Repo und der Lauf bricht ab. Die Grösse darf sich frei ändern.
+    func eigene(_ entry: SourceEntry) throws -> LoadedSource {
+        guard let eigenerOrdner else { throw LadeFehler.quelleNichtVerfuegbar(id: entry.id, grund: "Ordner der eigenen Listen unbekannt") }
+        var dateien: [LoadedFile] = []
+        var stand = ""
+        for pfad in entry.gruppen.flatMap({ g in g.dateien.map { g.pfad($0) } }) {
+            guard let daten = try? Data(contentsOf: eigenerOrdner.appendingPathComponent(pfad)) else {
+                throw LadeFehler.quelleNichtVerfuegbar(id: entry.id, grund: "\(pfad) fehlt")
+            }
+            dateien.append(LoadedFile(pfad: pfad, data: daten))
+            stand = max(stand, Self.standImKopf(daten))
+        }
+        do {
+            let roh = try bauen(entry, dateien, commit: ("", ""), status: .frisch)
+            let s = try bauen(entry, dateien, commit: ("eigen-" + roh.sha256.prefix(40), stand.isEmpty ? "000000000000" : stand), status: .frisch)
+            try pruefePlausibel(s, vorher: nil)
+            try pruefeKopf(s)
+            return s
+        } catch let e as Unplausibel { throw LadeFehler.quelleNichtVerfuegbar(id: entry.id, grund: e.description) }
+    }
+
+    /// `! Stand: 2026-12-27` als `202612270000`.
+    static func standImKopf(_ daten: Data) -> String {
+        for zeile in String(decoding: daten.prefix(4096), as: UTF8.self).split(separator: "\n") where zeile.hasPrefix("! Stand: ") {
+            let ziffern = zeile.dropFirst(9).filter(\.isNumber)
+            if ziffern.count == 8 { return ziffern + "0000" }
+        }
+        return ""
     }
 
     // MARK: Netz
