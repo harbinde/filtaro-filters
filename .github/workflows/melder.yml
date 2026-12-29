@@ -1,0 +1,57 @@
+# Meldung bei zu altem Filterstand.
+#
+# Liest status.json (schreibt die tägliche Aktion nach jedem guten Lauf) und legt ein Issue an, wenn der letzte gute Lauf mehr als 36
+# Stunden her ist. Es gibt höchstens ein offenes Issue: Solange es offen ist, entstehen keine weiteren, auch wenn mehrere Läufe in
+# Folge scheitern oder gestrichen werden. Ist der Stand wieder frisch, schliesst die Aktion das Issue mit einem Hinweis.
+# Eigene Datei, damit die Meldung auch kommt, wenn die tägliche Aktion gar nicht mehr startet. Läuft auf einem gewöhnlichen Läufer,
+# braucht kein macOS.
+name: Melder
+
+on:
+  schedule:
+    # Zweimal am Tag, krumme Minuten. Die tägliche Aktion schreibt gegen 03:30 UTC, der Stand ist dann nie älter als 36 Stunden,
+    # solange wenigstens einer der Versuche eines Tages gelingt.
+    - cron: "53 5 * * *"
+    - cron: "37 17 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: melder
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  melden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stand prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GRENZE_STUNDEN: "36"
+        run: |
+          set -e
+          titel="Filterstand älter als ${GRENZE_STUNDEN} Stunden"
+          offen=$(gh issue list --state open --search "\"$titel\" in:title" --json number,title --jq "[.[] | select(.title == \"$titel\")][0].number // empty")
+          zeit=$(sed -n 's/.*"zeit": "\([0-9TZ:-]*\)".*/\1/p' status.json 2>/dev/null | head -1)
+          if [ -z "$zeit" ]; then
+            echo "Noch kein Stand (status.json fehlt oder ist leer): keine Meldung."
+            exit 0
+          fi
+          alter=$(( $(date -u +%s) - $(date -u -d "$zeit" +%s) ))
+          echo "Letzter guter Lauf: $zeit, vor $(( alter / 3600 )) Stunden."
+          if [ "$alter" -gt $(( GRENZE_STUNDEN * 3600 )) ]; then
+            if [ -n "$offen" ]; then
+              echo "Issue #$offen ist schon offen, keine weitere Meldung."
+            else
+              gh issue create --title "$titel" --body "Der letzte gute Lauf war am $zeit. Die Apps behalten den letzten Stand. Läufe prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions"
+            fi
+          elif [ -n "$offen" ]; then
+            gh issue close "$offen" --comment "Der Stand ist wieder frisch (letzter guter Lauf: $zeit)."
+          fi

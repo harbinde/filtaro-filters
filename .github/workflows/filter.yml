@@ -5,6 +5,19 @@
 # Bei einem Fehler wird ein Issue angelegt und nichts veröffentlicht. Nichts geändert (Exit-Code 10) ist kein Fehler und gibt kein
 # Release. Nach jedem guten Lauf schreibt die Aktion eine kleine Datei (status.json) als Commit: GitHub schaltet geplante Läufe
 # in Repositories ohne Aktivität nach 60 Tagen ab.
+#
+# Läufer: GitHub streicht einen Auftrag nach 15 Minuten, wenn kein macOS-Läufer frei wird («The job was not acquired by Runner of
+# type hosted»). Darum gibt es dieselben Schritte dreimal, jeweils auf einem anderen Läufertyp, und jeder Versuch beginnt nur,
+# wenn der vorige gar nicht angefangen hat (sein erster Schritt «Läufer vermerken» ist nie gelaufen):
+#   filter-a  macos-26        arm64, macOS 26, Xcode 26.6   der gewohnte Läufer
+#   filter-b  macos-26-intel  x86_64, macOS 26, Xcode 26.6  anderer Bestand an Rechnern, gleiches System und gleicher Compiler
+#   warten    ubuntu-latest   20 Minuten Abstand (nur wenn auch b nicht angefangen hat)
+#   filter-c  xcode-27        arm64, macOS 27, Xcode 27.1   dritter Bestand, dasselbe System wie der Mac, auf dem die Kette entstand
+# Hat ein Versuch angefangen und scheitert, folgt kein weiterer: Das ist ein Fehler der Kette, kein fehlender Läufer, und der nächste
+# Zeitplan-Lauf versucht es von vorn. Veröffentlichen darf damit nur der eine Auftrag, der angefangen hat. Die Schritte stehen einmal
+# in filter-a (Anker «schritte»), die anderen zwei verweisen darauf. Der Schlüssel steht nur im einen Schritt «Ausgeben und
+# signieren» und jeder Auftrag hat dasselbe Environment «veroeffentlichung». Welcher Läufer gelaufen ist, steht in status.json.
+# Die Meldung bei zu altem Stand (36 Stunden) steht in melder.yml, getrennt, damit sie auch kommt, wenn diese Datei nichts tut.
 name: Filter
 
 on:
@@ -44,14 +57,12 @@ env:
   BEHALTEN: "14"
 
 jobs:
-  # Läuft auf einem gewöhnlichen Läufer und entscheidet, ob heute noch ein Lauf nötig ist. Meldet sich (Issue), wenn seit 48 Stunden
-  # kein Lauf gelang. Nur lesende Rechte auf den Inhalt, das Issue ist die einzige Ausnahme.
+  # Läuft auf einem gewöhnlichen Läufer und entscheidet, ob heute noch ein Lauf nötig ist. Nur lesende Rechte.
   vorab:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
     outputs:
       noetig: ${{ steps.entscheiden.outputs.noetig }}
     steps:
@@ -59,7 +70,6 @@ jobs:
       - name: Entscheiden
         id: entscheiden
         env:
-          GH_TOKEN: ${{ github.token }}
           EREIGNIS: ${{ github.event_name }}
         run: |
           heute=$(date -u +%F)
@@ -72,17 +82,8 @@ jobs:
           else
             echo "noetig=true" >> "$GITHUB_OUTPUT"
           fi
-          if [ -n "$zeit" ]; then
-            alter=$(( $(date -u +%s) - $(date -u -d "$zeit" +%s) ))
-            if [ "$alter" -gt 172800 ]; then
-              titel="Seit 48 Stunden kein erfolgreicher Filter-Lauf"
-              if [ -z "$(gh issue list --state open --search "$titel in:title" --json number --jq '.[0].number')" ]; then
-                gh issue create --title "$titel" --body "Der letzte gute Lauf war am $zeit. Die Apps behalten den letzten Stand. Läufe prüfen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions"
-              fi
-            fi
-          fi
 
-  filter:
+  filter-a:
     needs: vorab
     if: needs.vorab.outputs.noetig == 'true'
     runs-on: macos-26
@@ -91,7 +92,17 @@ jobs:
     permissions:
       contents: write   # Release und Statusdatei
       issues: write     # Meldung bei Fehler
-    steps:
+    outputs:
+      gestartet: ${{ steps.start.outputs.gestartet }}
+    steps: &schritte
+      # Erster Schritt: Hat er gelaufen, hat dieser Auftrag einen Läufer bekommen und kein weiterer Versuch folgt.
+      - name: Läufer vermerken
+        id: start
+        run: |
+          echo "gestartet=ja" >> "$GITHUB_OUTPUT"
+          echo "LAEUFER=macOS $(sw_vers -productVersion) $(uname -m)" >> "$GITHUB_ENV"
+          echo "Läufer: macOS $(sw_vers -productVersion), $(uname -m), Image ${ImageOS:-?} ${ImageVersion:-?}"
+
       # Die einzige Aktion von Dritten neben dem Zwischenspeicher, beide auf einen festen Commit gesetzt.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -209,7 +220,7 @@ jobs:
           VERSION: ${{ steps.ausgeben.outputs.version }}
           ERGEBNIS: ${{ steps.ausgeben.outputs.veroeffentlichen == 'ja' && 'veroeffentlicht' || 'unveraendert' }}
         run: |
-          printf '{\n "letzterLauf": "%s",\n "zeit": "%s",\n "ergebnis": "%s",\n "version": %s\n}\n' "$(date -u +%F)" "$(date -u +%FT%TZ)" "$ERGEBNIS" "${VERSION:-0}" > status.json
+          printf '{\n "letzterLauf": "%s",\n "zeit": "%s",\n "ergebnis": "%s",\n "version": %s,\n "laeufer": "%s"\n}\n' "$(date -u +%F)" "$(date -u +%FT%TZ)" "$ERGEBNIS" "${VERSION:-0}" "$LAEUFER" > status.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add status.json
@@ -222,4 +233,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --title "Filter-Lauf fehlgeschlagen ($(date -u +%F))" \
-            --body "Der Lauf vom $(date -u +%FT%TZ) ist fehlgeschlagen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Es wurde nichts veröffentlicht; die Apps behalten den letzten Stand."
+            --body "Der Lauf vom $(date -u +%FT%TZ) auf $LAEUFER ist fehlgeschlagen: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Es wurde nichts veröffentlicht; die Apps behalten den letzten Stand."
+
+  # Zweiter Versuch: nur, wenn filter-a keinen Läufer bekam. always() braucht es, weil ein gestrichener Auftrag sonst alle abhängigen
+  # überspringt; die Bedingung darunter hält die Sperre trotzdem ein.
+  filter-b:
+    needs: [vorab, filter-a]
+    if: ${{ always() && needs.vorab.outputs.noetig == 'true' && needs.filter-a.outputs.gestartet != 'ja' }}
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    environment: veroeffentlichung
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      gestartet: ${{ steps.start.outputs.gestartet }}
+    steps: *schritte
+
+  # Abstand, bevor der dritte Versuch ansteht. Läuft auf einem gewöhnlichen Läufer, ohne Rechte.
+  warten:
+    needs: [vorab, filter-a, filter-b]
+    if: ${{ always() && needs.vorab.outputs.noetig == 'true' && needs.filter-a.outputs.gestartet != 'ja' && needs.filter-b.outputs.gestartet != 'ja' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: {}
+    steps:
+      - run: |
+          echo "Kein macOS-Läufer bekommen (macos-26, macos-26-intel). Abstand von 20 Minuten vor dem dritten Versuch."
+          sleep 1200
+
+  filter-c:
+    needs: [vorab, filter-a, filter-b, warten]
+    if: ${{ always() && needs.vorab.outputs.noetig == 'true' && needs.filter-a.outputs.gestartet != 'ja' && needs.filter-b.outputs.gestartet != 'ja' && needs.warten.result == 'success' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    environment: veroeffentlichung
+    permissions:
+      contents: write
+      issues: write
+    steps: *schritte
