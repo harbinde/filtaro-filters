@@ -21,6 +21,55 @@ public struct SourceGroup: Codable, Sendable, Hashable {
     public func pfad(_ datei: String) -> String { ordner.isEmpty ? datei : ordner + "/" + datei }
 }
 
+/// Ein Abschnitt einer Datei, die eine andere Quelle liefert. Er beginnt mit der Kommentarzeile `beginn` und endet vor der Zeile `ende`
+/// (oder am Ende der Datei). Zeilen mit dieser Nummer bleiben, was sie in der Datei sind: Die übrigen Zeilen werden leer, damit Meldungen
+/// auf die richtige Zeile zeigen.
+public struct Abschnitt: Codable, Sendable, Hashable {
+    /// Dateiname in der Quelle, aus der abgeleitet wird (ohne Ordner).
+    public let datei: String
+    /// Kommentarzeile, mit der der Abschnitt beginnt. Gross und Klein gelten gleich, Leerraum am Rand nicht.
+    public let beginn: String
+    /// Zeile, vor der der Abschnitt endet. `nil`: am Ende der Datei.
+    public let ende: String?
+    /// Zeilen mit Inhalt (ohne Kommentare), die der Abschnitt haben darf. Ausserhalb wird er nicht übernommen und der Lauf warnt: Hat die
+    /// Liste ihre Gliederung umgebaut, soll nicht plötzlich ein Vielfaches oder nichts mehr in der Ableitung stehen.
+    public let mindestens: Int
+    public let hoechstens: Int
+
+    public init(datei: String, beginn: String, ende: String? = nil, mindestens: Int, hoechstens: Int) {
+        self.datei = datei
+        self.beginn = beginn
+        self.ende = ende
+        self.mindestens = mindestens
+        self.hoechstens = hoechstens
+    }
+}
+
+/// Eine Quelle, die aus Abschnitten einer anderen entsteht (zum Beispiel «App-Banner» aus den Benachrichtigungen). Sie bekommt eigene
+/// Teile und damit einen eigenen Schalter. Die Zeilen bleiben in der Quelle, aus der sie stammen, solange `abziehen` aus ist: Wer eine
+/// ältere Fassung der App hat, kennt den Schalter nicht und darf nichts verlieren.
+public struct Ableitung: Codable, Sendable, Hashable {
+    /// Kennung der Quelle, aus der abgeleitet wird.
+    public let von: String
+    public let abschnitte: [Abschnitt]
+    /// `true`: Die Zeilen der Abschnitte verschwinden aus der Quelle `von`. Erst einschalten, wenn eine App-Fassung mit dem Schalter
+    /// ausgeliefert ist.
+    public let abziehen: Bool
+
+    public init(von: String, abschnitte: [Abschnitt], abziehen: Bool = false) {
+        self.von = von
+        self.abschnitte = abschnitte
+        self.abziehen = abziehen
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        von = try c.decode(String.self, forKey: .von)
+        abschnitte = try c.decode([Abschnitt].self, forKey: .abschnitte)
+        abziehen = try c.decodeIfPresent(Bool.self, forKey: .abziehen) ?? false
+    }
+}
+
 /// Eintrag in `quellen.json`: eine Liste samt Lizenz, Autoren, Kategorie und Extension.
 public struct SourceEntry: Codable, Sendable, Hashable {
     public let id: String
@@ -55,16 +104,19 @@ public struct SourceEntry: Codable, Sendable, Hashable {
     /// nichts zwischengespeichert, `repo` und `zweig` sind nur Namen. Kennung des Standes ist die Prüfsumme des Inhalts, sein
     /// Datum die Kopfzeile `! Stand: JJJJ-MM-TT`.
     public let eigen: Bool
+    /// Die Quelle besteht (auch) aus Abschnitten einer anderen Quelle. Zusammen mit `eigen` kommt eine eigene Liste dazu.
+    public let ableitung: Ableitung?
 
     public init(
         id: String, name: String, kategorie: String, extension: ContentBlockerExtension, sprache: String?, format: SourceFormat, lizenz: String,
         lizenzUrl: String, autoren: String, homepage: String, repo: String, zweig: String, gruppen: [SourceGroup], mindestZeilen: Int,
-        kopfPflicht: [String], aktiv: Bool, adresse: String? = nil, nurSeite: Bool = false, eigen: Bool = false
+        kopfPflicht: [String], aktiv: Bool, adresse: String? = nil, nurSeite: Bool = false, eigen: Bool = false,
+        ableitung: Ableitung? = nil
     ) {
         self.id = id; self.name = name; self.kategorie = kategorie; self.extension = `extension`; self.sprache = sprache; self.format = format
         self.lizenz = lizenz; self.lizenzUrl = lizenzUrl; self.autoren = autoren; self.homepage = homepage; self.repo = repo; self.zweig = zweig
         self.gruppen = gruppen; self.mindestZeilen = mindestZeilen; self.kopfPflicht = kopfPflicht; self.aktiv = aktiv
-        self.adresse = adresse; self.nurSeite = nurSeite; self.eigen = eigen
+        self.adresse = adresse; self.nurSeite = nurSeite; self.eigen = eigen; self.ableitung = ableitung
     }
 
     public init(from decoder: any Decoder) throws {
@@ -79,6 +131,7 @@ public struct SourceEntry: Codable, Sendable, Hashable {
         kopfPflicht = try c.decode([String].self, forKey: .kopfPflicht); aktiv = try c.decode(Bool.self, forKey: .aktiv)
         adresse = try c.decodeIfPresent(String.self, forKey: .adresse); nurSeite = try c.decodeIfPresent(Bool.self, forKey: .nurSeite) ?? false
         eigen = try c.decodeIfPresent(Bool.self, forKey: .eigen) ?? false
+        ableitung = try c.decodeIfPresent(Ableitung.self, forKey: .ableitung)
     }
 
     public var sourceID: SourceID { SourceID(id) }
@@ -131,6 +184,19 @@ public struct SourceRegistry: Codable, Sendable {
                 // Nur unterhalb von quellen.json, nie irgendwo auf der Platte.
                 for g in q.gruppen where g.ordner.hasPrefix("/") || g.ordner.split(separator: "/").contains("..") {
                     throw QuellenFehler.ungueltig("\(q.id): Ordner \(g.ordner) liegt ausserhalb")
+                }
+            }
+            if let a = q.ableitung {
+                guard let eltern = quellen.first(where: { $0.id == a.von }) else { throw QuellenFehler.ungueltig("\(q.id): Quelle \(a.von) fehlt") }
+                guard eltern.ableitung == nil, eltern.id != q.id else { throw QuellenFehler.ungueltig("\(q.id): \(a.von) ist selbst abgeleitet") }
+                guard q.eigen, q.adresse == nil else { throw QuellenFehler.ungueltig("\(q.id): eine Ableitung braucht eine eigene Liste, keine Adresse") }
+                guard !a.abschnitte.isEmpty else { throw QuellenFehler.ungueltig("\(q.id): keine Abschnitte") }
+                let dateien = Set(eltern.gruppen.flatMap(\.dateien))
+                for x in a.abschnitte {
+                    guard dateien.contains(x.datei) else { throw QuellenFehler.ungueltig("\(q.id): \(x.datei) gehört nicht zu \(a.von)") }
+                    guard !x.beginn.trimmingCharacters(in: .whitespaces).isEmpty, x.mindestens >= 0, x.hoechstens >= x.mindestens else {
+                        throw QuellenFehler.ungueltig("\(q.id): Abschnitt \(x.datei) unlesbar")
+                    }
                 }
             }
             guard q.dateiAnzahl > 0 else { throw QuellenFehler.ungueltig("\(q.id): keine Dateien") }

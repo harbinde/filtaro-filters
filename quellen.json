@@ -254,6 +254,84 @@
    "aktiv": true
   },
   {
+   "id": "appbanner",
+   "name": "Filtaro App-Banner",
+   "kategorie": "annoyances",
+   "extension": "annoyances",
+   "sprache": null,
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+ (Abschnitte der Fanboy-Listen), CC BY-SA 4.0 (eigene Liste)",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/), Filtaro (https://github.com/harbinde/filtaro-filters)",
+   "homepage": "https://github.com/harbinde/filtaro-filters",
+   "repo": "harbinde/filtaro-filters",
+   "zweig": "main",
+   "eigen": true,
+   "ableitung": {
+    "von": "notifications",
+    "abziehen": false,
+    "abschnitte": [
+     {
+      "datei": "fanboy_notifications_specific_hide.txt",
+      "beginn": "! Mobile app Notifications",
+      "mindestens": 250,
+      "hoechstens": 1200
+     },
+     {
+      "datei": "fanboy_notifications_general_hide.txt",
+      "beginn": "! Mobile Notifications",
+      "mindestens": 30,
+      "hoechstens": 200,
+      "ende": "! substack"
+     },
+     {
+      "datei": "fanboy_notifications_general_block.txt",
+      "beginn": "! Mobile notifications",
+      "mindestens": 4,
+      "hoechstens": 40
+     },
+     {
+      "datei": "fanboy_notifications_specific_block.txt",
+      "beginn": "! Mobile Notifications",
+      "mindestens": 2,
+      "hoechstens": 30,
+      "ende": "!"
+     },
+     {
+      "datei": "fanboy_notifications_thirdparty.txt",
+      "beginn": "! Mobile notifications",
+      "mindestens": 1,
+      "hoechstens": 20
+     },
+     {
+      "datei": "fanboy_notifications_allowlist.txt",
+      "beginn": "! Mobile Notifications",
+      "mindestens": 1,
+      "hoechstens": 30
+     },
+     {
+      "datei": "fanboy_notifications_allowlist_general_hide.txt",
+      "beginn": "! Mobile notifications",
+      "mindestens": 1,
+      "hoechstens": 20
+     }
+    ]
+   },
+   "gruppen": [
+    {
+     "ordner": "eigene",
+     "dateien": [
+      "appbanner.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 4,
+   "kopfPflicht": [
+    "! Title: Filtaro App-Banner"
+   ],
+   "aktiv": true
+  },
+  {
    "id": "social",
    "name": "Fanboy Social",
    "kategorie": "social",

@@ -127,7 +127,10 @@ public struct SourceLoader: Sendable {
         var commits: [String: Result<(sha: String, stand: String), LadeFehlerIntern>] = [:]
         var out: [LoadedSource] = []
         var meldungen: [String] = []
-        for entry in registry.aktive where nur == nil || nur!.contains(entry.id) {
+        let aktive = registry.aktive
+        // Eine Ableitung braucht die Quelle, aus der sie stammt, auch wenn nur sie gewünscht ist.
+        let gebraucht: Set<String>? = nur.map { gewuenscht in gewuenscht.union(aktive.compactMap { gewuenscht.contains($0.id) ? $0.ableitung?.von : nil }) }
+        for entry in aktive where entry.ableitung == nil && (gebraucht == nil || gebraucht!.contains(entry.id)) {
             if entry.eigen { out.append(try eigene(entry)); continue }
             let vorher = leseStand(entry)
             do {
@@ -172,7 +175,70 @@ public struct SourceLoader: Sendable {
                     bytes: vorher.bytes, status: .zwischenspeicher(grund: grund, alterTage: alter)))
             }
         }
+        for entry in aktive where entry.ableitung != nil && (nur == nil || nur!.contains(entry.id)) {
+            guard let a = entry.ableitung, let i = out.firstIndex(where: { $0.entry.id == a.von }) else {
+                throw LadeFehler.quelleNichtVerfuegbar(id: entry.id, grund: "Quelle \(entry.ableitung?.von ?? "?") nicht geladen")
+            }
+            let eltern = out[i]
+            let eigen = try eigene(entry)
+            let ergebnis = Self.ableiten(a, aus: eltern.files)
+            meldungen += ergebnis.meldungen.map { "Quelle \(entry.id): \($0)" }
+            let dateien = ergebnis.abschnitte + eigen.files
+            let roh = try bauen(entry, dateien, commit: ("", ""), status: eltern.status)
+            out.append(try bauen(entry, dateien, commit: ("abl-" + roh.sha256.prefix(40), max(eltern.stand, eigen.stand)), status: eltern.status))
+            if a.abziehen, ergebnis.uebernommen > 0 {
+                out[i] = try bauen(eltern.entry, ergebnis.elternOhne, commit: (eltern.commit, eltern.stand), status: eltern.status)
+            }
+        }
+        let reihenfolge = Dictionary(uniqueKeysWithValues: registry.quellen.enumerated().map { ($1.id, $0) })
+        out = out.filter { nur == nil || nur!.contains($0.entry.id) }.sorted { reihenfolge[$0.entry.id]! < reihenfolge[$1.entry.id]! }
         return LoadReport(sources: out, meldungen: meldungen)
+    }
+
+    // MARK: Abgeleitete Quellen
+
+    /// Schneidet die Abschnitte einer `Ableitung` aus den Dateien der Elternquelle. Fehlt ein Abschnitt oder liegt seine Grösse ausserhalb
+    /// der Grenzen, kommt eine Meldung und der Abschnitt wird übersprungen: Der Lauf bricht nicht ab.
+    ///
+    /// - `abschnitte`: je übernommenem Abschnitt eine Datei mit gleich vielen Zeilen wie das Original, ausserhalb des Abschnitts leer.
+    /// - `elternOhne`: die Dateien der Elternquelle ohne die übernommenen Zeilen (die Kopfzeile des Abschnitts bleibt).
+    static func ableiten(_ a: Ableitung, aus dateien: [LoadedFile]) -> (abschnitte: [LoadedFile], elternOhne: [LoadedFile], uebernommen: Int, meldungen: [String]) {
+        var meldungen: [String] = []
+        var eltern = dateien.map { String(decoding: $0.data, as: UTF8.self).components(separatedBy: "\n") }
+        var abschnitte: [LoadedFile] = []
+        func gleich(_ x: String, _ y: String) -> Bool { x.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == y.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        for x in a.abschnitte {
+            guard let d = dateien.firstIndex(where: { $0.pfad.split(separator: "/").last.map(String.init) == x.datei }) else {
+                meldungen.append("\(x.datei) fehlt, Abschnitt «\(x.beginn)» übersprungen")
+                continue
+            }
+            let zeilen = eltern[d]
+            guard let von = zeilen.firstIndex(where: { gleich($0, x.beginn) }) else {
+                meldungen.append("Abschnitt «\(x.beginn)» fehlt in \(x.datei), übersprungen")
+                continue
+            }
+            var bis = zeilen.count
+            if let ende = x.ende {
+                guard let e = zeilen[(von + 1)...].firstIndex(where: { gleich($0, ende) }) else {
+                    meldungen.append("Ende «\(ende)» des Abschnitts «\(x.beginn)» fehlt in \(x.datei), übersprungen")
+                    continue
+                }
+                bis = e
+            }
+            let inhalt = zeilen[(von + 1)..<bis].filter { z in
+                guard let c = z.first(where: { $0 != " " && $0 != "\t" && $0 != "\r" }) else { return false }
+                return c != "!" && c != "["
+            }.count
+            guard (x.mindestens...x.hoechstens).contains(inhalt) else {
+                meldungen.append("Abschnitt «\(x.beginn)» in \(x.datei) hat \(inhalt) Zeilen statt \(x.mindestens) bis \(x.hoechstens), übersprungen")
+                continue
+            }
+            let nur = zeilen.indices.map { ($0 > von && $0 < bis) ? zeilen[$0] : "" }
+            abschnitte.append(LoadedFile(pfad: dateien[d].pfad, data: Data(nur.joined(separator: "\n").utf8)))
+            for k in (von + 1)..<bis { eltern[d][k] = "" }
+        }
+        let ohne = zip(dateien, eltern).map { LoadedFile(pfad: $0.pfad, data: Data($1.joined(separator: "\n").utf8)) }
+        return (abschnitte, ohne, abschnitte.count, meldungen)
     }
 
     // MARK: Eigene Listen

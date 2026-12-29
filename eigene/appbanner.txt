@@ -1,0 +1,23 @@
+[Adblock Plus 2.0]
+! Title: Filtaro App-Banner
+! Stand: 2026-12-29
+! License: https://creativecommons.org/licenses/by-sa/4.0/
+!
+! Blendet Hinweise aus, mit denen eine Website selbst zur App wechseln will (Leiste oben oder unten, Fenster). Eigene Regeln für grosse
+! Schweizer und deutsche Websites, gefunden mit Scripts/appbanner/seitenprobe.swift: 91 Startseiten mit iPhone-Kennung ohne Regeln
+! geladen. 28 davon nutzen den Hinweis von Safari (`apple-itunes-app` im Kopf der Seite). Er gehört Safari, ist kein Element der Seite und
+! lässt sich mit einem Content Blocker nicht ausblenden. Hier stehen nur die Websites, deren Hinweis die Seite selbst einblendet.
+! Grundsätze: Nur die Leiste oder das Fenster, nie ein Kasten mit Inhalt. Merkmale, die für den Hinweis stehen (Kennung, Beschriftung,
+! Link zum Store), statt Klassennamen, die bei jeder Fassung der Website neu entstehen.
+!
+! ---------- Schweiz ----------
+! digitec.ch, galaxus.ch: feste Leiste oben («Schneller finden und bestellen», «Zur App»), Schaltfläche «Smart-App-Banner ausblenden»
+digitec.ch,galaxus.ch###pageHead header > div:has(button[aria-label="Smart-App-Banner ausblenden"])
+! jobs.ch: klebende Leiste oben («Deine Jobsuche App verwenden») mit Link zum Store
+jobs.ch##div[role="region"][aria-label="Informationsbanner"]:has(a[href^="https://apps.apple.com/"])
+!
+! ---------- Deutschland ----------
+! tagesschau.de: feste Leiste oben («Kostenlos», «LADEN»)
+tagesschau.de##.smartbanner
+! otto.de: Leiste oben («Schneller shoppen in der App»)
+otto.de###sp_smartAppBanner
