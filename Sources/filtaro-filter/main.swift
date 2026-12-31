@@ -47,6 +47,8 @@ let hilfeText = """
       --groessen-freigabe <id>   Quelle darf ausserhalb von 50 bis 200 % der letzten Grösse liegen (wiederholbar)
       --testfehler <stufe>       nur zum Prüfen der Abwehr: nach dieser Stufe (laden, umwandeln, pruefen) absichtlich scheitern
       --max-bytes <n>            Obergrenze der Bytes je Datei (Standard: die Grenze des Budgets)
+      --ziel-bytes <n>           So gross darf eine Datei der App durch das Umschreiben werden (Standard 11000000, 0: nichts umschreiben)
+      --datei-grenze <n>         Ab so vielen Bytes bricht der Lauf ab, je Datei der App mit allen Teilen (Standard 14000000)
       --kompilier-zeitgrenze <s> Zeitgrenze je Kompilieren, Standard 60
       --ohne-wirkung             Wirkungsfälle auslassen
       --versuche <n>, --pause <s>, --zeitgrenze <s>   Laden
@@ -160,6 +162,8 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
         ladeZeitgrenze: TimeInterval(a.wert("--zeitgrenze") ?? "60") ?? 60, nur: nur, eigenerOrdner: quellen.deletingLastPathComponent(),
         log: { printErr($0) })
     optionen.testfehler = testfehler
+    if let z = a.wert("--ziel-bytes").flatMap(Int.init) { optionen.schreibweise.zielBytes = z }
+    if let g = a.wert("--datei-grenze").flatMap(Int.init) { optionen.dateiGrenze = g }
     optionen.vergleichPflicht = a.wert("--vorher") != nil
     return optionen
 }

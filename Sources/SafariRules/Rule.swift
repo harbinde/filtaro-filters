@@ -81,6 +81,9 @@ public struct Rule: Hashable, Sendable {
     public let loadTypes: Set<LoadType>
     public let loadContexts: Set<LoadContext>
     public let condition: Condition?
+    /// Gilt für die Muster von `if-top-url` und `unless-top-url`. Muster nur für Schema und Host dürfen das immer setzen: WebKit schreibt beide klein. Es baut sie
+    /// dann schneller.
+    public let topURLFilterIsCaseSensitive: Bool
     public let action: Action
 
     public init(
@@ -90,16 +93,17 @@ public struct Rule: Hashable, Sendable {
         loadTypes: Set<LoadType> = [],
         loadContexts: Set<LoadContext> = [],
         condition: Condition? = nil,
+        topURLFilterIsCaseSensitive: Bool = false,
         action: Action
     ) throws {
-        let rule = Rule(unchecked: urlFilter, urlFilterIsCaseSensitive, resourceTypes, loadTypes, loadContexts, condition, action)
+        let rule = Rule(unchecked: urlFilter, urlFilterIsCaseSensitive, resourceTypes, loadTypes, loadContexts, condition, action, topURLCaseSensitive: topURLFilterIsCaseSensitive)
         try rule.validate()
         self = rule
     }
 
     init(
         unchecked urlFilter: String, _ caseSensitive: Bool, _ resourceTypes: Set<ResourceType>,
-        _ loadTypes: Set<LoadType>, _ loadContexts: Set<LoadContext>, _ condition: Condition?, _ action: Action
+        _ loadTypes: Set<LoadType>, _ loadContexts: Set<LoadContext>, _ condition: Condition?, _ action: Action, topURLCaseSensitive: Bool = false
     ) {
         self.urlFilter = urlFilter
         self.urlFilterIsCaseSensitive = caseSensitive
@@ -107,6 +111,7 @@ public struct Rule: Hashable, Sendable {
         self.loadTypes = loadTypes
         self.loadContexts = loadContexts
         self.condition = condition
+        self.topURLFilterIsCaseSensitive = topURLCaseSensitive
         self.action = action
     }
 

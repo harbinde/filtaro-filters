@@ -124,7 +124,7 @@ public struct RuleBuilder: Sendable {
     static let documentClosingRule = Rule(unchecked: ".*", false, [.topDocument, .popup], [], [], nil, .ignorePreviousRules)
 
     /// Die Pausenregel. Bei «alles pausieren» genügt eine Regel ohne Bedingung.
-    private static func pauseRule(_ g: RuleGroups) -> Rule? {
+    static func pauseRule(_ g: RuleGroups) -> Rule? {
         if g.pauseAll {
             return Rule(unchecked: ".*", false, [], [], [], nil, .ignorePreviousRules)
         }
@@ -193,6 +193,7 @@ struct JSONWriter {
             case let .ifDomain(d), let .unlessDomain(d): stringArray(d.lazy.map(\.safariValue))
             case let .ifTopURL(u), let .unlessTopURL(u), let .ifFrameURL(u), let .unlessFrameURL(u): stringArray(u)
             }
+            if r.topURLFilterIsCaseSensitive { raw(",\"top-url-filter-is-case-sensitive\":true") }
         }
         raw("},\"action\":{\"type\":")
         string(r.action.typeName)

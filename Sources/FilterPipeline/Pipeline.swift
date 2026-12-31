@@ -11,7 +11,11 @@ import SafariRules
 public struct Umwandlung: Sendable {
     public let eingaben: [ConverterInput]
     public let ergebnisse: [DetailedConversion]
+    /// Die Teile, so wie Safari sie bekommt (`Schreibweise`).
     public let teile: [RulePart]
+    /// Dieselben Regeln, wie der Umwandler sie schrieb. Wer Domains lesen will (Schutzliste), nimmt diese.
+    public let teileVorher: [RulePart]
+    public let schreibweise: [Schreibweise.Datei]
     public let zeilen: Int
     public let ausblendzeilen: Int
     public let ungueltigeSelektoren: Int
@@ -139,8 +143,19 @@ public struct Pipeline: Sendable {
         }
         let teile = ergebnisse.flatMap(\.conversion.parts)
         guard Set(teile.map(\.id)).count == teile.count else { throw PipelineFehler(.umwandeln, "Kennungen von Teilen doppelt") }
+        var schreibweise = opt.schreibweise
+        // Erwachsenenseiten sind ab Werk aus: Reicht der Platz nicht für alle Listen, warten sie.
+        schreibweise.zuletzt.formUnion(geladen.sources.filter { $0.entry.kategorie == "adult" }.map(\.entry.sourceID))
+        let neu: (teile: [RulePart], dateien: [Schreibweise.Datei])
+        do {
+            neu = try schreibweise.anwenden(teile)
+            try Schreibweise.pruefe(neu.teile, gegen: teile)
+        } catch { throw PipelineFehler(.umwandeln, "\(error)") }
+        for d in neu.dateien {
+            opt.log("umwandeln: \(d.name) mit allen Teilen \(d.bytesVorher) Bytes, umgeschrieben \(d.bytesNachher)" + (d.ganz ? "" : ", nur teilweise, \(d.domainsOhnePlatz) Domains ohne Platz"))
+        }
         return Umwandlung(
-            eingaben: eingaben, ergebnisse: ergebnisse, teile: teile, zeilen: zeilenGesamt, ausblendzeilen: ausblend,
+            eingaben: eingaben, ergebnisse: ergebnisse, teile: neu.teile, teileVorher: teile, schreibweise: neu.dateien, zeilen: zeilenGesamt, ausblendzeilen: ausblend,
             ungueltigeSelektoren: ungueltig, sekunden: (uhr.now - start).seconds)
     }
 
@@ -157,7 +172,8 @@ public struct Pipeline: Sendable {
     public func pruefen(_ u: Umwandlung) async throws -> Pruefung {
         let uhr = ContinuousClock()
         let start = uhr.now
-        try pruefeSchutzliste(u.teile)
+        try pruefeSchutzliste(u.teileVorher)
+        try pruefeDateigroessen(u)
         let einheiten = Zusammensetzer.einheiten(u.teile)
         var dateien: [GeprueftDatei] = []
         var bekannt: [String: KompilierErgebnis] = [:]
@@ -199,6 +215,15 @@ public struct Pipeline: Sendable {
             }
         }
         return Pruefung(dateien: dateien, wirkung: wirkung, sekunden: (uhr.now - start).seconds)
+    }
+
+    /// Bricht ab, bevor eine Datei der App ihre Grenze erreicht. Die Einheiten unten prüfen jedes Fach für sich; in der App ergeben fünf davon zusammen «Protection».
+    func pruefeDateigroessen(_ u: Umwandlung) throws {
+        for d in u.schreibweise where d.bytesNachher > opt.dateiGrenze {
+            let teile = try u.teile.filter { Schreibweise.dateiname($0.id) == d.name }.map { ($0.id.rawValue, try PartFile.data($0).count) }.sorted { $0.1 > $1.1 }
+            throw PipelineFehler(.pruefen, "\(d.name) wird mit allen Teilen \(d.bytesNachher) Bytes gross, erlaubt sind \(opt.dateiGrenze) (die App nimmt höchstens \(RuleBudget.standard.maxBytes ?? 0)). "
+                + "Grösste Teile: " + teile.prefix(5).map { "\($0.0) \($0.1)" }.joined(separator: ", "))
+        }
     }
 
     /// Bricht ab, wenn eine Quelle eine der grossen Websites als ganze Seite sperren würde.
@@ -268,6 +293,11 @@ public struct Pipeline: Sendable {
             for (g, zeilen) in c.conversion.samples {
                 for z in zeilen where (beispiele[g.code]?.count ?? 0) < 20 { beispiele[g.code, default: []].append("\(z.source):\(z.number) \(z.text.prefix(200))") }
             }
+        }
+        for d in u.schreibweise {
+            notizen["bytesVorUmschreiben_\(d.name)"] = d.bytesVorher
+            notizen["bytesNachUmschreiben_\(d.name)"] = d.bytesNachher
+            if d.domainsOhnePlatz > 0 { notizen["domainsOhnePlatz_\(d.name)"] = d.domainsOhnePlatz }
         }
         let dateienBericht = p.dateien.map {
             Bericht.DateiBericht(

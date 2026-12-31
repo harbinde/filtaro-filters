@@ -15,6 +15,7 @@ public struct RuleBudget: Sendable, Hashable {
         self.maxBytes = maxBytes
     }
 
-    /// Der geltende Wert. App und Filter-Pipeline nehmen beide diesen.
-    public static let standard = RuleBudget(totalRules: 70_000, maxMatchAllConditionalRules: 60_000, maxBytes: nil)
+    /// Der geltende Wert (Messung auf dem iPhone: 100'000 Regeln mit 17,8 MB luden 10 von 10 Mal): 70'000 Regeln, 15 MB je Datei.
+    /// Nach der Messung auf dem iPad endgültig. App und Filter-Pipeline nehmen beide diesen.
+    public static let standard = RuleBudget(totalRules: 70_000, maxMatchAllConditionalRules: 60_000, maxBytes: 15_000_000)
 }

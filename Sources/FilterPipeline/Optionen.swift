@@ -46,6 +46,11 @@ public struct PipelineOptionen: Sendable {
     /// Extensions, in denen Regeln liegen. Aus ihnen folgen die Ziele der Ausnahmen.
     public var ziele: [ContentBlockerExtension]
     public var budget: RuleBudget
+    /// Wie Safari die Regeln bekommt: gleiche Wirkung, schneller gebaut.
+    public var schreibweise: Schreibweise
+    /// Kommt eine Datei der App mit allen Teilen über so viele Bytes, bricht der Lauf ab. Unter der Grenze der App (15 MB, `RuleBudget`): Sie hängt eigene Regeln,
+    /// Websites und ausgeblendete Elemente an und nähme die Datei sonst nicht mehr an.
+    public var dateiGrenze: Int
     /// Freigaben von Hand: Teil oder Extension mit der erwarteten Zahl der Regeln.
     public var freigaben: [String: Int]
     public var groessenFreigabe: Set<String>
@@ -69,7 +74,7 @@ public struct PipelineOptionen: Sendable {
         kompilierer: any RegelKompilierer = ImProzessKompilierer(), selektorPruefer: any SelectorVerifying = WebKitSelectorVerifier(),
         settings: ConverterSettings = .standard,
         ziele: [ContentBlockerExtension] = [.ads, .privacy, .regional, .cookies, .annoyances, .social],
-        budget: RuleBudget = .standard, freigaben: [String: Int] = [:], groessenFreigabe: Set<String> = [],
+        budget: RuleBudget = .standard, schreibweise: Schreibweise = .standard, dateiGrenze: Int = 14_000_000, freigaben: [String: Int] = [:], groessenFreigabe: Set<String> = [],
         hoechstAnteilUngueltigeSelektoren: Double = 0.005, rohAusgeben: Bool = false, wirkungsfaelle: Bool = true,
         ladeVersuche: Int = 3, ladePause: Duration = .seconds(5), ladeZeitgrenze: TimeInterval = 60, nur: Set<String>? = nil, eigenerOrdner: URL? = nil,
         log: @escaping @Sendable (String) -> Void = { _ in }
@@ -89,6 +94,8 @@ public struct PipelineOptionen: Sendable {
         self.settings = settings
         self.ziele = ziele
         self.budget = budget
+        self.schreibweise = schreibweise
+        self.dateiGrenze = dateiGrenze
         self.freigaben = freigaben
         self.groessenFreigabe = groessenFreigabe
         self.hoechstAnteilUngueltigeSelektoren = hoechstAnteilUngueltigeSelektoren
