@@ -1,7 +1,8 @@
 {
  "letzterLauf": "2027-01-01",
- "zeit": "2027-01-01T00:55:35Z",
+ "zeit": "2027-01-01T14:43:46Z",
  "ergebnis": "veroeffentlicht",
- "version": 2027010101,
+ "version": 2027010102,
+ "hinweise": "",
  "laeufer": "macOS 26.7.3 arm64"
 }
