@@ -106,17 +106,32 @@ public struct SourceEntry: Codable, Sendable, Hashable {
     public let eigen: Bool
     /// Die Quelle besteht (auch) aus Abschnitten einer anderen Quelle. Zusammen mit `eigen` kommt eine eigene Liste dazu.
     public let ableitung: Ableitung?
+    /// Die Lizenz steht in einer eigenen Datei des Repos. Jeder Lauf vergleicht sie mit dem geprüften Stand.
+    public let lizenzDatei: LizenzDatei?
+    /// Nur ein Teil der Liste wird übernommen.
+    public let auswahl: Auswahl?
+    /// Die Liste ist klein oder alt. Steht so im Manifest, damit die App es beim Schalter sagen kann.
+    public let kleineListe: Bool
+    /// Nur in diese Extensions gehen Kopien der Ausnahmen der Quelle. Fehlt die Angabe: in jede, in der sie etwas aufheben können. Jede Kopie ist ein
+    /// eigener Teil, und die App nimmt höchstens 200 Teile; bei vielen Sprachen zählt jeder.
+    public let ausnahmenIn: [ContentBlockerExtension]?
+
+    /// Eine Sprachliste. Sie darf einen Lauf nie anhalten: Scheitert sie, gilt für sie der letzte veröffentlichte Stand, alles andere wird erneuert.
+    public var istSprachliste: Bool { sprache != nil }
 
     public init(
         id: String, name: String, kategorie: String, extension: ContentBlockerExtension, sprache: String?, format: SourceFormat, lizenz: String,
         lizenzUrl: String, autoren: String, homepage: String, repo: String, zweig: String, gruppen: [SourceGroup], mindestZeilen: Int,
         kopfPflicht: [String], aktiv: Bool, adresse: String? = nil, nurSeite: Bool = false, eigen: Bool = false,
-        ableitung: Ableitung? = nil
+        ableitung: Ableitung? = nil, lizenzDatei: LizenzDatei? = nil, auswahl: Auswahl? = nil, kleineListe: Bool = false,
+        ausnahmenIn: [ContentBlockerExtension]? = nil
     ) {
         self.id = id; self.name = name; self.kategorie = kategorie; self.extension = `extension`; self.sprache = sprache; self.format = format
         self.lizenz = lizenz; self.lizenzUrl = lizenzUrl; self.autoren = autoren; self.homepage = homepage; self.repo = repo; self.zweig = zweig
         self.gruppen = gruppen; self.mindestZeilen = mindestZeilen; self.kopfPflicht = kopfPflicht; self.aktiv = aktiv
         self.adresse = adresse; self.nurSeite = nurSeite; self.eigen = eigen; self.ableitung = ableitung
+        self.lizenzDatei = lizenzDatei; self.auswahl = auswahl; self.kleineListe = kleineListe
+        self.ausnahmenIn = ausnahmenIn
     }
 
     public init(from decoder: any Decoder) throws {
@@ -132,6 +147,10 @@ public struct SourceEntry: Codable, Sendable, Hashable {
         adresse = try c.decodeIfPresent(String.self, forKey: .adresse); nurSeite = try c.decodeIfPresent(Bool.self, forKey: .nurSeite) ?? false
         eigen = try c.decodeIfPresent(Bool.self, forKey: .eigen) ?? false
         ableitung = try c.decodeIfPresent(Ableitung.self, forKey: .ableitung)
+        lizenzDatei = try c.decodeIfPresent(LizenzDatei.self, forKey: .lizenzDatei)
+        auswahl = try c.decodeIfPresent(Auswahl.self, forKey: .auswahl)
+        kleineListe = try c.decodeIfPresent(Bool.self, forKey: .kleineListe) ?? false
+        ausnahmenIn = try c.decodeIfPresent([ContentBlockerExtension].self, forKey: .ausnahmenIn)
     }
 
     public var sourceID: SourceID { SourceID(id) }
@@ -197,6 +216,23 @@ public struct SourceRegistry: Codable, Sendable {
                     guard !x.beginn.trimmingCharacters(in: .whitespaces).isEmpty, x.mindestens >= 0, x.hoechstens >= x.mindestens else {
                         throw QuellenFehler.ungueltig("\(q.id): Abschnitt \(x.datei) unlesbar")
                     }
+                }
+            }
+            if let l = q.lizenzDatei {
+                guard !q.eigen, q.adresse == nil else { throw QuellenFehler.ungueltig("\(q.id): lizenzDatei braucht ein Repo") }
+                guard !l.datei.isEmpty, !l.datei.hasPrefix("/"), !l.datei.split(separator: "/").contains(".."), l.sha256.count == 64 else {
+                    throw QuellenFehler.ungueltig("\(q.id): lizenzDatei unlesbar")
+                }
+            }
+            if let a = q.auswahl {
+                guard q.format == .abp else { throw QuellenFehler.ungueltig("\(q.id): auswahl nur für das Format abp") }
+                guard q.ableitung == nil else { throw QuellenFehler.ungueltig("\(q.id): auswahl und ableitung zugleich") }
+                for b in a.behalten + a.entfernen {
+                    guard !b.beginn.trimmingCharacters(in: .whitespaces).isEmpty, b.ende?.trimmingCharacters(in: .whitespaces).isEmpty != true,
+                          b.mindestens >= 0, b.hoechstens >= b.mindestens else { throw QuellenFehler.ungueltig("\(q.id): Bereich «\(b.beginn)» unlesbar") }
+                }
+                for z in a.entfernenZeilen where z.trimmingCharacters(in: CharacterSet(charactersIn: "* ")).count < 4 {
+                    throw QuellenFehler.ungueltig("\(q.id): entfernenZeilen «\(z)» trifft zu viel")
                 }
             }
             guard q.dateiAnzahl > 0 else { throw QuellenFehler.ungueltig("\(q.id): keine Dateien") }

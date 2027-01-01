@@ -1,8 +1,11 @@
-# Meldung bei zu altem Filterstand.
+# Meldung bei zu altem Filterstand und bei Listen, die nicht erneuert wurden.
 #
 # Liest status.json (schreibt die tägliche Aktion nach jedem guten Lauf) und legt ein Issue an, wenn der letzte gute Lauf mehr als 36
 # Stunden her ist. Es gibt höchstens ein offenes Issue: Solange es offen ist, entstehen keine weiteren, auch wenn mehrere Läufe in
 # Folge scheitern oder gestrichen werden. Ist der Stand wieder frisch, schliesst die Aktion das Issue mit einem Hinweis.
+# Dazu ein zweites, wenn der letzte Lauf zwar gut war, aber eine Sprachliste mit alten Regeln weiterläuft, eine Sprache fehlt oder «Ads»
+# gekürzt ist (`hinweise` in status.json). Auch davon gibt es nur eines: Ändert sich etwas daran, ändern sich sein Titel und ein Kommentar
+# kommt dazu. Ist nichts mehr offen, geht es zu.
 # Eigene Datei, damit die Meldung auch kommt, wenn die tägliche Aktion gar nicht mehr startet. Läuft auf einem gewöhnlichen Läufer,
 # braucht kein macOS.
 name: Melder
@@ -54,4 +57,27 @@ jobs:
             fi
           elif [ -n "$offen" ]; then
             gh issue close "$offen" --comment "Der Stand ist wieder frisch (letzter guter Lauf: $zeit)."
+          fi
+      - name: Hinweise melden
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          anfang="Filterstand mit Hinweisen"
+          hinweise=$(sed -n 's/.*"hinweise": "\([a-z0-9:, -]*\)".*/\1/p' status.json 2>/dev/null | head -1 || true)
+          titel="$anfang: $hinweise"
+          # «Nummer Titel» des offenen Issues, oder nichts.
+          offen=$(gh issue list --state open --search "\"$anfang\" in:title" --json number,title --jq "[.[] | select(.title | startswith(\"$anfang: \"))][0] | select(. != null) | \"\(.number) \(.title)\"")
+          nummer=${offen%% *}
+          echo "Hinweise des letzten guten Laufs: ${hinweise:-keine}. Offenes Issue: ${offen:-keines}."
+          wo="Grund und betroffene Version stehen im Bericht und im Manifest (Feld hinweise): ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/latest. Was zu tun ist, steht im README unter «Hinweise»."
+          if [ -z "$hinweise" ]; then
+            if [ -n "$nummer" ]; then gh issue close "$nummer" --comment "Der letzte Lauf hat wieder alle Listen erneuert."; fi
+          elif [ -z "$nummer" ]; then
+            gh issue create --title "$titel" --body "Der letzte Lauf war gut, aber nicht alles darin ist neu: $hinweise. Alle anderen Listen sind aktuell. $wo"
+          elif [ "$offen" != "$nummer $titel" ]; then
+            gh issue edit "$nummer" --title "$titel"
+            gh issue comment "$nummer" --body "Jetzt: $hinweise. $wo"
           fi

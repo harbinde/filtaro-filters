@@ -64,6 +64,8 @@ public struct PipelineOptionen: Sendable {
     /// Nur diese Quellen laden und verarbeiten (für Teilläufe). `nil`: alle.
     public var nur: Set<String>?
     public var log: @Sendable (String) -> Void
+    /// Lässt Regeln weg, statt abzubrechen, wenn «Ads» über die Grenze der App kommt (`AdsReserve`). `nil`: aus.
+    public var adsReserve: AdsReserve?
     /// Nur zum Prüfen der Abwehr: Der Lauf bricht nach dieser Stufe absichtlich ab, so, als wäre sie gescheitert.
     public var testfehler: Stufe?
 
@@ -115,8 +117,11 @@ public struct PipelineFehler: Error, CustomStringConvertible, Sendable {
     public let stufe: Stufe
     public let text: String
     public let exitCode: Int32
+    /// Sprachlisten, an denen es allein liegt. Nimmt man sie heraus, geht der Lauf weiter (`umwandelnUndPruefen`). Leer: Der Lauf bricht ab.
+    public let sprachen: [Ausfall]
 
-    public init(_ stufe: Stufe, _ text: String, exitCode: Int32? = nil) {
+    public init(_ stufe: Stufe, _ text: String, exitCode: Int32? = nil, sprachen: [Ausfall] = []) {
+        self.sprachen = sprachen
         self.stufe = stufe
         self.text = text
         self.exitCode = exitCode ?? Self.standardCode(stufe)
@@ -133,7 +138,7 @@ public struct PipelineFehler: Error, CustomStringConvertible, Sendable {
         }
     }
 
-    /// Lizenzzeile geändert: eigener Code, damit die Aktion es anders meldet.
+    /// Lizenzzeile oder Lizenzdatei geändert, Herkunft eines Stücks ungeklärt: eigener Code, damit die Aktion es anders meldet.
     public static let lizenzCode: Int32 = 21
     /// Nichts geändert, nichts veröffentlicht. Kein Fehler.
     public static let unveraendertCode: Int32 = 10

@@ -31,7 +31,7 @@ public enum Notice {
               Licence:  \(q.lizenz) (\(q.lizenzUrl))
               Revision: \(q.commit)
               Dated:    \(q.stand)
-              Changes:  converted
+              Changes:  \(q.gekuerzt == true ? "reduced to rules against advertising, then converted" : "converted")
 
 
             """

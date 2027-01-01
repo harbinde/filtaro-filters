@@ -124,11 +124,17 @@ public enum Zusammensetzer {
     public static func beitraege(_ einheit: AssemblyUnit, aus teile: [RulePart]) throws -> [Beitrag] {
         let ids = Set(einheit.teile)
         return try teile.filter { ids.contains($0.id) }.map { t in
-            let g = t.groups
-            let n = g.genericHide.count + g.genericHideConditional.count + g.genericHideExceptions.count + g.siteHide.count
-                + g.allHideExceptions.count + g.network.count + g.documentBlocks.count + g.networkExceptions.count + g.importantBlocks.count
-            return Beitrag(teil: t.id, regeln: n, bytes: try PartFile.data(t).count)
+            Beitrag(teil: t.id, regeln: t.regelZahl, bytes: try PartFile.data(t).count)
         }
+    }
+}
+
+extension RulePart {
+    /// Regeln aller Gruppen, so wie `regeln` im Manifest sie zählt.
+    public var regelZahl: Int {
+        let g = groups
+        return g.genericHide.count + g.genericHideConditional.count + g.genericHideExceptions.count + g.siteHide.count
+            + g.allHideExceptions.count + g.network.count + g.documentBlocks.count + g.networkExceptions.count + g.importantBlocks.count
     }
 }
 

@@ -17,6 +17,10 @@ Filterlisten, wandelt sie in Regeln für Safari um, prüft sie, signiert das Erg
 - **Quellen und Lizenzen:** siehe [ATTRIBUTION.md](ATTRIBUTION.md). Die Listen wurden umgewandelt, zusammengeführt, von
   Doppelten befreit, und Regeln, die Safari nicht ausdrücken kann, sind weggelassen (`nicht-unterstuetzt.txt` im Release).
   Welche Fassung jeder Quelle eingeflossen ist, steht im Manifest und in `NOTICE.txt`.
+- **Sprachlisten:** Von den meisten Sprachlisten sind nur die Regeln gegen Werbung übernommen. Was wegfällt, legt `auswahl` in
+  `quellen.json` fest: Stücke unter einer Lizenz, die eine Weitergabe unter CC BY-SA nicht erlaubt, Abschnitte ohne Werbung, einzelne
+  Regeln. Weggelassene Regeln stehen mit dem Vermerk `nicht-werbung` in `nicht-unterstuetzt.txt`. Lässt sich eine Sprachliste nicht
+  erneuern, stehen ihre Regeln unverändert aus dem letzten Stand im neuen; `hinweise` im Manifest nennt Liste, Grund und Version.
 - **Eigene Liste:** `eigene/aufraeumen.txt` entfernt leere Werbeflächen samt Kennzeichnung, wenn die Anzeige schon gesperrt ist.
   `eigene/popunder.txt` sperrt Skripte und Netze, die Werbung in neuen Tabs öffnen.
 - **Schutz vor falschen Sperren:** Trifft eine Quelle die Startseite einer Website aus `eigene/schutzliste.txt`, bricht der Lauf ab.
@@ -37,6 +41,10 @@ day, converts them to Safari content blocker rules, checks them, signs the resul
 - **Sources and licences:** see [ATTRIBUTION.md](ATTRIBUTION.md). The lists were converted, merged and de-duplicated, and
   rules that Safari cannot express were left out (`nicht-unterstuetzt.txt` in the release). The revision of each source is
   recorded in the manifest and in `NOTICE.txt`.
+- **Language lists:** most language lists are reduced to their rules against advertising. `auswahl` in `quellen.json` defines what is
+  left out: parts under a licence that does not allow redistribution under CC BY-SA, sections that are not about advertising, single
+  rules. Rules left out this way are listed in `nicht-unterstuetzt.txt`, marked `nicht-werbung`. If a language list cannot be renewed, its
+  rules are carried over unchanged from the previous set; `hinweise` in the manifest names the list, the reason and the version.
 - **Own list:** `eigene/aufraeumen.txt` removes empty ad slots and their labels once the ad itself is blocked.
   `eigene/popunder.txt` blocks scripts and networks that open ads in new tabs.
 - **Guards against false blocks:** the run stops if a source blocks the front page of a website in `eigene/schutzliste.txt`.

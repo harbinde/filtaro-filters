@@ -51,6 +51,8 @@ public struct LoadedSource: Sendable {
     public let sha256: String
     public let bytes: Int
     public let status: LoadStatus
+    /// Was `auswahl` wegliess. `files` enthält dann nur noch das Übrige, `sha256` und `bytes` gelten für die geladene Liste.
+    public var auswahl: Auswahl.Ergebnis? = nil
 
     /// Die Dateien einer Gruppe, so wie `quellen.json` sie ordnet.
     public func text(of file: LoadedFile) -> String { String(decoding: file.data, as: UTF8.self) }
@@ -60,9 +62,11 @@ public struct LoadReport: Sendable {
     public let sources: [LoadedSource]
     /// Meldungen, die der Lauf nicht abbrechen, aber zeigen soll.
     public let meldungen: [String]
+    /// Sprachlisten, die sich nicht laden liessen. Alle anderen Quellen brechen den Lauf ab.
+    public var ausfaelle: [Ausfall] = []
 }
 
-/// Fehler, die den Lauf abbrechen.
+/// Fehler, die den Lauf abbrechen, bei einer Sprachliste nur ihren Teil davon (`LoadReport.ausfaelle`).
 public enum LadeFehler: Error, CustomStringConvertible, Equatable {
     /// Weder erreichbar noch im Zwischenspeicher.
     case quelleNichtVerfuegbar(id: String, grund: String)
@@ -70,12 +74,28 @@ public enum LadeFehler: Error, CustomStringConvertible, Equatable {
     case quelleVeraltet(id: String, tage: Int, grund: String)
     /// Eine Pflichtzeile im Kopf fehlt (Lizenz). Nicht weiterverwenden, melden.
     case lizenzGeaendert(id: String, fehlt: String)
+    /// Die Lizenzdatei des Repos hat einen anderen Text als der geprüfte Stand.
+    case lizenzDateiGeaendert(id: String, datei: String, sha256: String)
+    /// Ein Stück unter fremder Lizenz liess sich nicht sauber herausnehmen, oder ein neuer Hinweis auf eine fremde Herkunft steht in der Liste.
+    case herkunftUngeklaert(id: String, grund: String)
 
     public var description: String {
         switch self {
         case let .quelleNichtVerfuegbar(id, grund): "Quelle \(id): \(grund); kein Zwischenspeicher"
         case let .quelleVeraltet(id, tage, grund): "Quelle \(id): \(grund); letzter guter Stand \(tage) Tage alt"
-        case let .lizenzGeaendert(id, fehlt): "Quelle \(id): Lizenzzeile fehlt im Kopf («\(fehlt)»), nicht veröffentlichen"
+        case let .lizenzGeaendert(id, fehlt): "Quelle \(id): Lizenzzeile fehlt im Kopf («\(fehlt)»)"
+        case let .lizenzDateiGeaendert(id, datei, sha256): "Quelle \(id): \(datei) hat einen anderen Text als der geprüfte Stand (jetzt \(sha256))"
+        case let .herkunftUngeklaert(id, grund): "Quelle \(id): \(grund)"
+        }
+    }
+}
+
+extension LadeFehler {
+    var art: Ausfall.Art {
+        switch self {
+        case .quelleNichtVerfuegbar, .quelleVeraltet: .nichtErreichbar
+        case .lizenzGeaendert, .lizenzDateiGeaendert: .lizenz
+        case .herkunftUngeklaert: .herkunft
         }
     }
 }
@@ -127,52 +147,19 @@ public struct SourceLoader: Sendable {
         var commits: [String: Result<(sha: String, stand: String), LadeFehlerIntern>] = [:]
         var out: [LoadedSource] = []
         var meldungen: [String] = []
+        var ausfaelle: [Ausfall] = []
         let aktive = registry.aktive
         // Eine Ableitung braucht die Quelle, aus der sie stammt, auch wenn nur sie gewünscht ist.
         let gebraucht: Set<String>? = nur.map { gewuenscht in gewuenscht.union(aktive.compactMap { gewuenscht.contains($0.id) ? $0.ableitung?.von : nil }) }
         for entry in aktive where entry.ableitung == nil && (gebraucht == nil || gebraucht!.contains(entry.id)) {
-            if entry.eigen { out.append(try eigene(entry)); continue }
-            let vorher = leseStand(entry)
+            if entry.eigen { out.append(try ausgewaehlt(eigene(entry))); continue }
             do {
-                let geladen: LoadedSource
-                if let adresse = entry.adresse {
-                    let (dateien, stand) = try await direktHolen(entry, adresse: adresse, session: session)
-                    // Ohne Commit ist der Inhalt der Stand: Die Kennung ist seine Prüfsumme.
-                    let roh = try bauen(entry, dateien, commit: ("", stand), status: .frisch)
-                    geladen = try bauen(entry, dateien, commit: ("url-" + roh.sha256.prefix(40), stand), status: .frisch)
-                } else {
-                    let commit: (sha: String, stand: String)
-                    if let bekannt = commits[entry.repo] {
-                        commit = try bekannt.get()
-                    } else {
-                        do {
-                            commit = try await commitAufloesen(entry, session: session)
-                            commits[entry.repo] = .success(commit)
-                        } catch let e as LadeFehlerIntern {
-                            commits[entry.repo] = .failure(e)
-                            throw e
-                        }
-                    }
-                    let dateien = try await dateienHolen(entry, commit: commit.sha, session: session)
-                    geladen = try bauen(entry, dateien, commit: commit, status: .frisch)
-                }
-                try pruefePlausibel(geladen, vorher: vorher)
-                try pruefeKopf(geladen)
-                try speichere(geladen)
+                let (geladen, meldung) = try await lade(entry, commits: &commits, session: session)
                 out.append(geladen)
-            } catch let fehler as LadeFehler {
-                throw fehler
-            } catch {
-                let grund = "\(error)"
-                guard let vorher, let gespeichert = leseCache(entry, stand: vorher) else {
-                    throw LadeFehler.quelleNichtVerfuegbar(id: entry.id, grund: grund)
-                }
-                let alter = max(0, Int(jetzt().timeIntervalSince(vorher.geladenAm) / 86_400))
-                if alter > maxAlterTage { throw LadeFehler.quelleVeraltet(id: entry.id, tage: alter, grund: grund) }
-                meldungen.append("Quelle \(entry.id): \(grund); weiter mit dem Stand von vor \(alter) Tagen (Commit \(vorher.commit.prefix(10)))")
-                out.append(LoadedSource(
-                    entry: entry, files: gespeichert, commit: vorher.commit, stand: vorher.stand, sha256: vorher.sha256,
-                    bytes: vorher.bytes, status: .zwischenspeicher(grund: grund, alterTage: alter)))
+                if let meldung { meldungen.append(meldung) }
+            } catch let e as Ladeabbruch {
+                guard entry.istSprachliste else { throw e.fehler }
+                ausfaelle.append(Ausfall(id: entry.id, art: e.art, grund: String(e.fehler.description.dropFirst("Quelle \(entry.id): ".count))))
             }
         }
         for entry in aktive where entry.ableitung != nil && (nur == nil || nur!.contains(entry.id)) {
@@ -192,7 +179,81 @@ public struct SourceLoader: Sendable {
         }
         let reihenfolge = Dictionary(uniqueKeysWithValues: registry.quellen.enumerated().map { ($1.id, $0) })
         out = out.filter { nur == nil || nur!.contains($0.entry.id) }.sorted { reihenfolge[$0.entry.id]! < reihenfolge[$1.entry.id]! }
-        return LoadReport(sources: out, meldungen: meldungen)
+        return LoadReport(sources: out, meldungen: meldungen, ausfaelle: ausfaelle)
+    }
+
+    /// Warum eine Quelle nicht zu gebrauchen ist, samt Art für die Meldung.
+    private struct Ladeabbruch: Error {
+        let art: Ausfall.Art
+        let fehler: LadeFehler
+    }
+
+    /// Lädt und prüft eine Quelle. Ist sie nicht erreichbar oder unplausibel, gilt der Zwischenspeicher, und die Meldung sagt es.
+    private func lade(
+        _ entry: SourceEntry, commits: inout [String: Result<(sha: String, stand: String), LadeFehlerIntern>], session: URLSession
+    ) async throws -> (LoadedSource, meldung: String?) {
+        let vorher = leseStand(entry)
+        do {
+            let geladen: LoadedSource
+            var commitDerListe: String?
+            if let adresse = entry.adresse {
+                let (dateien, stand) = try await direktHolen(entry, adresse: adresse, session: session)
+                // Ohne Commit ist der Inhalt der Stand: Die Kennung ist seine Prüfsumme.
+                let roh = try bauen(entry, dateien, commit: ("", stand), status: .frisch)
+                geladen = try bauen(entry, dateien, commit: ("url-" + roh.sha256.prefix(40), stand), status: .frisch)
+            } else {
+                let commit: (sha: String, stand: String)
+                if let bekannt = commits[entry.repo] {
+                    commit = try bekannt.get()
+                } else {
+                    do {
+                        commit = try await commitAufloesen(entry, session: session)
+                        commits[entry.repo] = .success(commit)
+                    } catch let e as LadeFehlerIntern {
+                        commits[entry.repo] = .failure(e)
+                        throw e
+                    }
+                }
+                let dateien = try await dateienHolen(entry, commit: commit.sha, session: session)
+                commitDerListe = commit.sha
+                geladen = try bauen(entry, dateien, commit: commit, status: .frisch)
+            }
+            try pruefePlausibel(geladen, vorher: vorher)
+            try pruefeKopf(geladen)
+            // Nach der Liste: Liefert der Server gerade überall eine Wartungsseite, ist das keine geänderte Lizenz.
+            if let l = entry.lizenzDatei, let commitDerListe { try await pruefeLizenzDatei(l, entry, commit: commitDerListe, session: session) }
+            // Erst auswählen, dann speichern: Was sich nicht auswählen lässt, wird nie zum letzten guten Stand.
+            let uebrig = try ausgewaehlt(geladen)
+            try speichere(geladen)
+            return (uebrig, nil)
+        } catch let fehler as LadeFehler {
+            throw Ladeabbruch(art: fehler.art, fehler: fehler)
+        } catch {
+            let grund = "\(error)"
+            let art: Ausfall.Art = error is Unplausibel ? .unlesbar : .nichtErreichbar
+            guard let vorher, let gespeichert = leseCache(entry, stand: vorher) else {
+                throw Ladeabbruch(art: art, fehler: .quelleNichtVerfuegbar(id: entry.id, grund: grund))
+            }
+            let alter = max(0, Int(jetzt().timeIntervalSince(vorher.geladenAm) / 86_400))
+            if alter > maxAlterTage { throw Ladeabbruch(art: art, fehler: .quelleVeraltet(id: entry.id, tage: alter, grund: grund)) }
+            let gestern = LoadedSource(
+                entry: entry, files: gespeichert, commit: vorher.commit, stand: vorher.stand, sha256: vorher.sha256,
+                bytes: vorher.bytes, status: .zwischenspeicher(grund: grund, alterTage: alter))
+            do {
+                return (try ausgewaehlt(gestern), "Quelle \(entry.id): \(grund); weiter mit dem Stand von vor \(alter) Tagen (Commit \(vorher.commit.prefix(10)))")
+            } catch let e as Unplausibel {
+                throw Ladeabbruch(art: art, fehler: .quelleNichtVerfuegbar(id: entry.id, grund: "\(grund); auch am letzten guten Stand: \(e)"))
+            } catch let fehler as LadeFehler { throw Ladeabbruch(art: fehler.art, fehler: fehler) }
+        }
+    }
+
+    /// Holt eine einzelne Datei, mit denselben Versuchen wie eine Liste. `nil`: Der Server sagt, dass es sie nicht gibt. Nur verschlüsselt, ausser vom
+    /// eigenen Rechner.
+    public func datei(_ url: URL) async throws -> Data? {
+        guard url.scheme == "https" || (url.scheme == "http" && url.host == "127.0.0.1") else { return nil }
+        let session = URLSession(configuration: konfiguration())
+        defer { session.finishTasksAndInvalidate() }
+        do { return try await hole(url, session: session) } catch let LadeFehlerIntern.status(code, _) where (400..<500).contains(code) && code != 408 && code != 429 { return nil }
     }
 
     // MARK: Abgeleitete Quellen
@@ -423,6 +484,24 @@ public struct SourceLoader: Sendable {
             .map { $0.trimmingCharacters(in: .whitespaces) }
         for pflicht in s.entry.kopfPflicht where !kopf.contains(pflicht) {
             throw LadeFehler.lizenzGeaendert(id: s.entry.id, fehlt: pflicht)
+        }
+    }
+
+    /// Vergleicht die Lizenzdatei des Repos, vom selben Commit wie die Liste, mit dem geprüften Text.
+    private func pruefeLizenzDatei(_ l: LizenzDatei, _ entry: SourceEntry, commit: String, session: URLSession) async throws {
+        let daten = try await hole(herkunft.raw.appendingPathComponent("\(entry.repo)/\(commit)/\(l.datei)"), session: session)
+        let ist = LizenzDatei.pruefsumme(daten)
+        if ist != l.sha256 { throw LadeFehler.lizenzDateiGeaendert(id: entry.id, datei: l.datei, sha256: ist) }
+    }
+
+    /// Wendet `auswahl` an. Eine geänderte Gliederung macht den Stand unplausibel (es gilt der letzte gute), eine ungeklärte Herkunft bricht ab.
+    func ausgewaehlt(_ s: LoadedSource) throws -> LoadedSource {
+        guard let a = s.entry.auswahl else { return s }
+        do {
+            let (dateien, ergebnis) = try a.anwenden(s.files)
+            return LoadedSource(entry: s.entry, files: dateien, commit: s.commit, stand: s.stand, sha256: s.sha256, bytes: s.bytes, status: s.status, auswahl: ergebnis)
+        } catch let Auswahl.Fehler.gliederung(text) { throw Unplausibel(grund: text) } catch let Auswahl.Fehler.herkunft(text) {
+            throw LadeFehler.herkunftUngeklaert(id: s.entry.id, grund: text)
         }
     }
 

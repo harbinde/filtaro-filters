@@ -1,6 +1,6 @@
 {
  "format": 1,
- "geprueft": "2026-12-27",
+ "geprueft": "2027-01-01",
  "hinweis": "Feste Liste erlaubter Dateien, nie ganze Ordner. hosts.txt der Liste FR ist ausdruecklich gesperrt.",
  "linksOffen": "eigene/links-offen.txt",
  "schutzliste": "eigene/schutzliste.txt",
@@ -530,6 +530,919 @@
    "mindestZeilen": 152,
    "kopfPflicht": [
     "! License: https://unlicense.org/"
+   ],
+   "auswahl": {
+    "entfernen": [
+     {
+      "beginn": "Borrowed from AdGuard Base Filter",
+      "ende": "Gjirafa banner",
+      "mindestens": 5,
+      "hoechstens": 30,
+      "fremdeLizenz": true
+     }
+    ],
+    "entfernenZeilen": [
+     "###gdpr-banner",
+     "##.gdpr-popup",
+     "dyqani.shpresa.al##.biscotto-container",
+     "albeu.com##.sendpulse-prompt",
+     "faxweb.al##.sendpulse-bar",
+     "droni.al###bottom_fixed_notification",
+     "lapsi.al##.textwidget > button",
+     "upviral.com###convertbox",
+     "abcom.al###mibew-agent-button > img",
+     "nimitv.com##.olark-attention-grabber",
+     "evolve.al###tidio-chat",
+     "alsat-m.tv###fb-root",
+     "bankofalbania.org###modalHome",
+     "bankofalbania.org##.show.modal-backdrop",
+     "short24.pw###g207",
+     "reporter.al##.heateor_sss_sharing_container",
+     "intv.al###FBStickLayer",
+     "bota.al##.vw-more-articles*",
+     "faxweb.al###check-also-box",
+     "radiokosovaelire.com###check-also-box",
+     "businessmag.al##.footer-last-news-wrapper",
+     "standard.al##.jnews_popup_post_container",
+     "durreslajm.al###slidebox",
+     "vizionplus.tv###upprev_box",
+     "epokaere.com##.crestaPostsBox",
+     "360grade.al###offcanvas-article",
+     "kallxo.com##.latestVideo",
+     "rtv21.tv###weather",
+     "gsh.al###snowflakeContainer",
+     "botimepegi.al##.wp-super-snow-flake",
+     "vizionplus.tv##.cssnow",
+     "businessmag.al##.flurry-container",
+     "www.filma24.*##.col-4"
+    ],
+    "nurWerbung": true
+   },
+   "kleineListe": true,
+   "aktiv": true
+  },
+  {
+   "id": "pt",
+   "name": "EasyList Portuguese",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "pt",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylistportuguese",
+   "repo": "easylist/easylistportuguese",
+   "zweig": "master",
+   "adresse": "https://easylist-downloads.adblockplus.org/",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "easylistportuguese.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1180,
+   "kopfPflicht": [
+    "! Licence: https://easylist.to/pages/licence.html"
+   ],
+   "auswahl": {
+    "entfernenZeilen": [
+     "cointimes.com.br###whatsapp_div"
+    ],
+    "werbewoerter": [
+     "hotmart.com",
+     "monetizze.com",
+     "aff.php?aff=",
+     "tgad",
+     "=pub",
+     "=publi",
+     "pubfield",
+     "adstopo",
+     "clickads",
+     "pubcofina",
+     "pubmast",
+     "publat",
+     "publ_",
+     "publ-",
+     "pubpc",
+     "publabel",
+     "admotion",
+     "go.aff."
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "sh",
+   "name": "Dandelion Sprout's Serbo-Croatian filters",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "sh",
+   "format": "abp",
+   "lizenz": "Dandelicence 1.4",
+   "lizenzUrl": "https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md",
+   "autoren": "DandelionSprout (https://github.com/DandelionSprout/adfilt)",
+   "homepage": "https://github.com/DandelionSprout/adfilt",
+   "repo": "DandelionSprout/adfilt",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "SerboCroatianList.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 354,
+   "kopfPflicht": [],
+   "lizenzDatei": {
+    "datei": "LICENSE.md",
+    "sha256": "2bd3095de23dc73c604e8971d67b6e8c06c3f762fb94b308260fb015cae8d268"
+   },
+   "auswahl": {
+    "entfernen": [
+     {
+      "beginn": "Borrowed from https://github.com/AdguardTeam/AdguardFilters",
+      "ende": "!#endif",
+      "mindestens": 40,
+      "hoechstens": 140,
+      "fremdeLizenz": true
+     }
+    ],
+    "entfernenNachHinweis": [
+     "adguard",
+     "ublock",
+     "uassets"
+    ],
+    "entfernenZeilen": [
+     "tuzlainfo.ba##.elementor-widget-image",
+     "vojvodinainfo.rs##.ms-image",
+     "/_app/immutable/assets/TopBanner."
+    ],
+    "herkunftGeprueft": [
+     "Note 3, 20th of September 2026: The entries in the bottom section that are borrowed from AdGuard Base Filter",
+     "Borrowed from \"AdGuard Base Filter\" for sportklub•n1info•rs (28. 10. 2025)"
+    ],
+    "werbewoerter": [
+     "oglas",
+     "oglaš",
+     "admiral_widget"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "pl",
+   "name": "EasyList Polish",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "pl",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylistpolish/easylistpolish",
+   "repo": "easylistpolish/easylistpolish",
+   "zweig": "master",
+   "adresse": "https://easylist-downloads.adblockplus.org/",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "easylistpolish.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 2371,
+   "kopfPflicht": [
+    "! Licence: https://easylist.to/pages/licence.html"
+   ],
+   "auswahl": {
+    "entfernenZeilen": [
+     "e-stargard.pl##.fb_widget",
+     "notino.pl##.exponea-subscription-dialog*",
+     "polityka.pl##.cg_subscribe99_banner_apla",
+     "skript.pl##.fuckAdBlock"
+    ],
+    "werbewoerter": [
+     "ogloszen",
+     "ogłoszen",
+     "a-d-v",
+     "adurl",
+     "adsrv"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "nl",
+   "name": "EasyList Dutch",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "nl",
+   "format": "abp",
+   "lizenz": "GPL-3.0+ oder CC BY-SA 3.0+",
+   "lizenzUrl": "https://easylist.to/pages/licence.html",
+   "autoren": "The EasyList authors (https://easylist.to/)",
+   "homepage": "https://github.com/easylist/easylistdutch",
+   "repo": "easylist/easylistdutch",
+   "zweig": "master",
+   "adresse": "https://easylist-downloads.adblockplus.org/",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "easylistdutch.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1074,
+   "kopfPflicht": [
+    "! Licence: https://easylist.to/pages/licence.html"
+   ],
+   "auswahl": {
+    "entfernenZeilen": [
+     "racesport.nl##.hthb-notification"
+    ],
+    "werbewoerter": [
+     "adverten",
+     "adhese",
+     "adstekst",
+     "admarkt",
+     "adbron",
+     "_adv"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "ro",
+   "name": "ROad-Block Light",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "ro",
+   "format": "abp",
+   "lizenz": "MIT",
+   "lizenzUrl": "https://github.com/tcptomato/ROad-Block/blob/master/LICENSE",
+   "autoren": "Copyright (c) 2019 ROad Block (https://github.com/tcptomato/ROad-Block)",
+   "homepage": "https://github.com/tcptomato/ROad-Block",
+   "repo": "tcptomato/ROad-Block",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "road-block-filters-light.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1380,
+   "kopfPflicht": [],
+   "lizenzDatei": {
+    "datei": "LICENSE",
+    "sha256": "078dc2326ba4d614a3fc3a5ddab1dfd0ab46bd016b5c51476242a3347ef6a237"
+   },
+   "auswahl": {
+    "entfernenZeilen": [
+     "*##*[href]:not([href*=*:has([src])*",
+     "*##*:has([href]:not([href*=*",
+     "*##*:not(*:has([href*=*",
+     "*##*:not([href*=*",
+     "*##*:not([class]:has([href^=*",
+     "*##*:not(.*:has([href*=*",
+     "||zoso.ro/wp-content/*$image",
+     "||imgur.com$image,domain=zoso.ro",
+     "||yoso.ro$image,domain=zoso.ro",
+     "antena3.ro##.carousel",
+     "stiripesurse.ro##.video-player-embed",
+     "zf.ro###alephLiveBkp",
+     "mediafax.ro###alephLive*",
+     "||stream-aleph.m.ro^*",
+     "||alephnews.ro^*",
+     "wall-street.ro##.slick-slider*",
+     "acasatv.protv.ro##[id]:has(script)",
+     "3xforum.ro##td:has(script)",
+     "focuspress.ro##[data-widget_type=\"image.default\"]",
+     "graiulsalajului.ro##.wp-block-image*",
+     "graiulsalajului.ro##.elementor-element:has([data-widget_type=\"image.default\"])",
+     "monitoruldesalaj.ro##p:has(*",
+     "punctul.ro##p:has(*",
+     "atacdeconstanta.com##.size-large*",
+     "banateanul.ro##.aligncenter*",
+     "newsvaslui.ro##[src*=\"WhatsApp\"]",
+     "salajulliber.ro##[alt=\"cover\"]",
+     "ziarobiectiv.ro##.breakdance-image-object*",
+     "vremeanoua.ro##[target=\"_blank\"]:has(picture)",
+     "ziaruldeolt.ro##[style^=\"background-image\"]",
+     "republikanews.ro##.object-contain",
+     "republikanews.ro##.rounded*",
+     "cronicaolteniei.ro##.size-full*",
+     "stiridinromania.ro##.attachment-full*",
+     "stirivaslui.ro##.lazyloaded*",
+     "smlive.ro##article>*",
+     "*##.wp-block-heading",
+     "curentul.md###meteo",
+     "newsbv.ro###block-2",
+     "stiripesurse.ro##.giant-modal*",
+     "catchy.ro##.pin-it-button",
+     "evz.ro###ureche-fb",
+     "evz.ro###likepagefb",
+     "4tuning.ro##.news-fb-comments",
+     "tvfoltenia.ro##*facebook-like-*",
+     "protv.md###idvop_fbl",
+     "||connect.facebook.net/ro_RO/all.js*",
+     "pricy.ro##.in.fade.modal*",
+     "fsonline.app##.ml-popup-overlay",
+     "jurnaltv.md##*.fb-comments*",
+     "||hotjar.com^",
+     "||tynt.com^",
+     "||crwdcntrl.net^",
+     "||new.cetrk.com^",
+     "||amazonaws.com/newd.cetrk.com/",
+     "||secure.trafic.ro^",
+     "||storage.trafic.ro^",
+     "||trafic.ro^$third-party",
+     "||trafix.ro^$third-party",
+     "||statistics.ro^$third-party",
+     "||gtop.ro^$third-party",
+     "||hit100.ro^$third-party",
+     "||best-top.ro^$third-party",
+     "||top-ro.ro^$third-party",
+     "||openstat.eu^",
+     "||track.atom-data.io^",
+     "moise.ro###_tdv_all",
+     "biziday.ro##DIV[id=\"_tdv_all\"]"
+    ],
+    "werbewoerter": [
+     "efortuna",
+     "livepartners"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "mk",
+   "name": "Macedonian adBlock Filters",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "mk",
+   "format": "abp",
+   "lizenz": "MIT",
+   "lizenzUrl": "https://github.com/DeepSpaceHarbor/Macedonian-adBlock-Filters/blob/master/LICENSE",
+   "autoren": "Copyright (c) 2016, maintained by DeepSpaceHarbor (https://github.com/DeepSpaceHarbor/Macedonian-adBlock-Filters)",
+   "homepage": "https://github.com/DeepSpaceHarbor/Macedonian-adBlock-Filters",
+   "repo": "DeepSpaceHarbor/Macedonian-adBlock-Filters",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "Filters"
+     ]
+    }
+   ],
+   "mindestZeilen": 571,
+   "kopfPflicht": [],
+   "lizenzDatei": {
+    "datei": "LICENSE",
+    "sha256": "d31f6e9168311579de4fcfa95e9bc5a86bfc7e13733cd74459cef5faf8a9c615"
+   },
+   "auswahl": {
+    "entfernen": [
+     {
+      "beginn": "Borrowed from https://github.com/cchevy/macedonian-pi-hole-blocklist",
+      "form": "||*^",
+      "mindestens": 60,
+      "hoechstens": 250,
+      "fremdeLizenz": true
+     }
+    ],
+    "entfernenZeilen": [
+     "||keepaneyeadmk.hit.gemius.pl^",
+     "||http://pl.panelmk.gemius.com/"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "cs",
+   "name": "EasyList Czech and Slovak",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "cs",
+   "format": "abp",
+   "lizenz": "CC BY-SA 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "autoren": "tomasko126 and contributors (https://github.com/tomasko126/easylistczechandslovak)",
+   "homepage": "https://github.com/tomasko126/easylistczechandslovak",
+   "repo": "tomasko126/easylistczechandslovak",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "filters.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 438,
+   "kopfPflicht": [
+    "! License: CC-BY-SA v4.0"
+   ],
+   "lizenzDatei": {
+    "datei": "LICENSE",
+    "sha256": "92792a52534e992c77cd70cc1695f16a26f217ac69361b6dd33dc961dc66be25"
+   },
+   "auswahl": {
+    "entfernenZeilen": [
+     "||stat.novinky.cz^",
+     "||stat.super.cz^",
+     "||tracker.cncenter.cz^",
+     "||vascak.cz/data/img/adblock.png$image",
+     "||kosicak.sk/push.js$script",
+     "jaknaletenky.cz###social",
+     "kurzy.cz###notifpopup",
+     "letemsvetemapplem.eu###tfnotifier-dialog",
+     "brainee.hnonline.sk##.item--socials"
+    ],
+    "werbewoerter": [
+     "sklik",
+     "etarget",
+     "rklm",
+     "komercni",
+     "inzer",
+     "ownad",
+     "nativead"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "hu",
+   "name": "Hufilter",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "hu",
+   "format": "abp",
+   "lizenz": "CC BY 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "autoren": "Hufilter Contributors (https://github.com/hufilter/hufilter)",
+   "homepage": "https://github.com/hufilter/hufilter",
+   "repo": "hufilter/hufilter",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "sections",
+     "dateien": [
+      "ads.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 991,
+   "kopfPflicht": [],
+   "lizenzDatei": {
+    "datei": "LICENSE",
+    "sha256": "34f92366e45f4df4d86b4a3f85bad4f92beba1aae2e03a2c90b15fed8a41486c"
+   },
+   "auswahl": {
+    "entfernenZeilen": [
+     "androbit.net###RedUserNotification",
+     "blog.hu##.share",
+     "computerworld.hu,*##.share-article",
+     "freemail.hu##.facebook-layer-box",
+     "travelo.hu##div.facebook-layer-box",
+     "hang.hu##*fb-page*",
+     "webbeteg.hu##div.floating_share",
+     "||blog.hu/pixel*",
+     "||pixel.blog.hu^",
+     "||pixel.sojern.com^",
+     "||stat.adultium.com^",
+     "||adfree-stat.p3g.hu^"
+    ],
+    "werbewoerter": [
+     "hirdet",
+     "etarget",
+     "cemp_"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "el",
+   "name": "Greek AdBlock Filter",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "el",
+   "format": "abp",
+   "lizenz": "CC BY-SA 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "autoren": "kargig and contributors (https://github.com/kargig/greek-adblockplus-filter)",
+   "homepage": "https://github.com/kargig/greek-adblockplus-filter",
+   "repo": "kargig/greek-adblockplus-filter",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "void-gr-filters.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 903,
+   "kopfPflicht": [
+    "! License: https://creativecommons.org/licenses/by-sa/4.0/"
+   ],
+   "lizenzDatei": {
+    "datei": "LICENSE.md",
+    "sha256": "92792a52534e992c77cd70cc1695f16a26f217ac69361b6dd33dc961dc66be25"
+   },
+   "auswahl": {
+    "entfernenZeilen": [
+     "||geoloc12.geovisite.com:82/*"
+    ],
+    "werbewoerter": [
+     "adman",
+     "διαφημ",
+     "diafim",
+     "agores300",
+     "williamhill"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "fi",
+   "name": "Adblock List for Finland",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "fi",
+   "format": "abp",
+   "lizenz": "Unlicense",
+   "lizenzUrl": "https://unlicense.org/",
+   "autoren": "Adblock List for Finland contributors (https://github.com/finnish-easylist-addition/finnish-easylist-addition)",
+   "homepage": "https://github.com/finnish-easylist-addition/finnish-easylist-addition",
+   "repo": "finnish-easylist-addition/finnish-easylist-addition",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "Finland_adb.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 828,
+   "kopfPflicht": [
+    "! License: https://unlicense.org/"
+   ],
+   "lizenzDatei": {
+    "datei": "LICENSE",
+    "sha256": "76f400a4c0f7aa31d065b0ca33b3171fb9d7473805b98b47ce8a54ba1041a952"
+   },
+   "auswahl": {
+    "entfernenZeilen": [
+     "||kuljetusnet.fi^*&task=trackevent&box$xmlhttprequest"
+    ],
+    "werbewoerter": [
+     "mainos",
+     "mainok",
+     "kaupalli",
+     "natiivi",
+     "nativead"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "nord",
+   "name": "Dandelion Sprout's Nordic filters",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "nord",
+   "format": "abp",
+   "lizenz": "Dandelicence 1.4",
+   "lizenzUrl": "https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md",
+   "autoren": "DandelionSprout (https://github.com/DandelionSprout/adfilt)",
+   "homepage": "https://github.com/DandelionSprout/adfilt",
+   "repo": "DandelionSprout/adfilt",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "NorwegianList.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1985,
+   "kopfPflicht": [
+    "! Lisens / Licence: https://github.com/DandelionSprout/adfilt/blob/master/LICENSE.md"
+   ],
+   "lizenzDatei": {
+    "datei": "LICENSE.md",
+    "sha256": "2bd3095de23dc73c604e8971d67b6e8c06c3f762fb94b308260fb015cae8d268"
+   },
+   "auswahl": {
+    "behalten": [
+     {
+      "beginn": "Ads and leftovers removal entries",
+      "ende": "Tracker files",
+      "mindestens": 1500,
+      "hoechstens": 3500
+     },
+     {
+      "beginn": "Caused by «EasyList» ★",
+      "ende": "Unknown cause",
+      "mindestens": 3,
+      "hoechstens": 80
+     }
+    ],
+    "entfernenNachHinweis": [
+     "adguard",
+     "ublock",
+     "uassets",
+     "frellwit",
+     "osterud.name",
+     "scandinavianlist"
+    ],
+    "entfernenZeilen": [
+     "||svindel.info^",
+     "google.*###cnsi ~*"
+    ],
+    "herkunftGeprueft": [
+     "Borrowed from \"Frellwit's Swedish Filter\" (29/11/2024)"
+    ],
+    "werbewoerter": [
+     "annonse",
+     "annonce",
+     "auglys",
+     "vefbord",
+     "vevlys",
+     "netbord",
+     "netboard",
+     "toppboard",
+     "augl-",
+     "-augl",
+     "augl_",
+     "_augl",
+     "/augl",
+     "norsk-tipping"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "ar",
+   "name": "Liste AR",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "ar",
+   "format": "abp",
+   "lizenz": "CC BY-SA 3.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "autoren": "The Liste AR authors (https://github.com/easylist/listear)",
+   "homepage": "https://github.com/easylist/listear",
+   "repo": "easylist/listear",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "Liste_AR.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 1122,
+   "kopfPflicht": [
+    "! Licence : https://creativecommons.org/licenses/by-sa/3.0/"
+   ],
+   "auswahl": {
+    "entfernenZeilen": [
+     "||neswangy.net/chat/",
+     "assayyarat.com###push_lightbox",
+     "moheet.com##.gplus"
+    ],
+    "werbewoerter": [
+     "=pub",
+     "e3lan",
+     "a3lan",
+     "i3lan",
+     "e3lnat",
+     "/elan/",
+     "%d8%a5%d8%b9%d9%84%d8%a7%d9%86",
+     "%d8%a7%d8%b9%d9%84%d8%a7%d9%86",
+     "إعلان",
+     "اعلان",
+     "اعــلن",
+     "arabycash",
+     "iklan",
+     "afu.",
+     "pubid=",
+     "publisher_id=",
+     "affid=",
+     "adss.",
+     "adspos",
+     "madspos",
+     "adspost",
+     "headads",
+     "deskads",
+     "adsbar",
+     "adsvideos",
+     "callads",
+     "/iads",
+     "adbottom",
+     "adsonads",
+     "opensooqads",
+     "pvtads",
+     "postquare",
+     "projectagora",
+     "admixer",
+     "arabyads",
+     "adintop",
+     "khamsat.com/?r="
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "sl",
+   "name": "Slovenian List",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "sl",
+   "format": "abp",
+   "lizenz": "Unlicense",
+   "lizenzUrl": "https://unlicense.org/",
+   "autoren": "betterwebleon (https://github.com/betterwebleon/slovenian-list)",
+   "homepage": "https://github.com/betterwebleon/slovenian-list",
+   "repo": "betterwebleon/slovenian-list",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "",
+     "dateien": [
+      "filters.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 354,
+   "kopfPflicht": [
+    "! Licence: http://unlicense.org/"
+   ],
+   "lizenzDatei": {
+    "datei": "LICENSE.txt",
+    "sha256": "485acd10508c89f411275f8c5cb41dbe6eccc674e66dba5929b4675e68f0c3ad"
+   },
+   "auswahl": {
+    "entfernen": [
+     {
+      "beginn": "Badware filters",
+      "ende": "Third-party filters",
+      "mindestens": 0,
+      "hoechstens": 60
+     },
+     {
+      "beginn": "Cookie notifications - temporary filters",
+      "ende": "Specific element hiding filters",
+      "mindestens": 0,
+      "hoechstens": 60
+     }
+    ],
+    "entfernenZeilen": [
+     "izvozniki.finance.si###article_social_top",
+     "lifestyle.enaa.com##.addthis_toolbox",
+     "mladina.si##.info-box > .social",
+     "n1info.si##.in-post-related-news",
+     "zurnal24.si##.related_article",
+     "zurnal24.si##.social__wrap",
+     "dnevnik.si##.article-related:nth-of-type(2)",
+     "||facebook.com/tr?",
+     "||facebook.com/tr/?",
+     "||hit.gemius.pl^$popup",
+     "||reporter.si/misc/gemius.js",
+     "||maps.googleapis.com/*",
+     "||p.typekit.net^*",
+     "||shield.sitelock.com^*",
+     "||chimpstatic.com^*",
+     "||browser-update.org^*",
+     "||*.disqus.com/count.js",
+     "||code.jquery.com/jquery-1*",
+     "||reporter.si/sites/all/modules/jquery_update/*",
+     "||mladina.si/*jquery.fancybox.js",
+     "||tvambienti.si/wp-admin/admin-ajax.php"
+    ],
+    "werbewoerter": [
+     "oglas"
+    ],
+    "nurWerbung": true
+   },
+   "kleineListe": true,
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
+   ],
+   "aktiv": true
+  },
+  {
+   "id": "lv",
+   "name": "Latvian List",
+   "kategorie": "ads",
+   "extension": "regional",
+   "sprache": "lv",
+   "format": "abp",
+   "lizenz": "CC BY-SA 4.0",
+   "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "autoren": "The Latvian List authors (https://github.com/Latvian-List/adblock-latvian)",
+   "homepage": "https://github.com/Latvian-List/adblock-latvian",
+   "repo": "Latvian-List/adblock-latvian",
+   "zweig": "master",
+   "gruppen": [
+    {
+     "ordner": "lists",
+     "dateien": [
+      "latvian-list.txt"
+     ]
+    }
+   ],
+   "mindestZeilen": 307,
+   "kopfPflicht": [
+    "! Licence: CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/"
+   ],
+   "auswahl": {
+    "entfernenZeilen": [
+     "delfi.lv###horoweatherblock"
+    ],
+    "werbewoerter": [
+     "reklām",
+     "optibet"
+    ],
+    "nurWerbung": true
+   },
+   "ausnahmenIn": [
+    "ads",
+    "privacy"
    ],
    "aktiv": true
   },

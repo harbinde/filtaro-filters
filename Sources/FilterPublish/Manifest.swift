@@ -12,6 +12,24 @@ public struct Manifest: Codable, Equatable, Sendable {
     public var teile: [Teil]
     public var summen: [Summe]
     public var quellen: [Quelle]
+    /// Was an diesem Stand nicht wie gewohnt ist: eine Sprachliste mit Regeln aus einem früheren Stand, eine, die ganz fehlt, oder gekürzte Regeln. Fehlt
+    /// das Feld, ist alles frisch.
+    public var hinweise: [Hinweis]?
+
+    public struct Hinweis: Codable, Equatable, Sendable {
+        /// Kennung der Quelle.
+        public var quelle: String
+        public var sprache: String?
+        /// `lizenz`, `herkunft`, `nicht-erreichbar`, `unlesbar`, `einbruch`, `zuwachs`, `regeln` oder `reserve`.
+        public var art: String
+        public var text: String
+        /// Version, in der die Regeln dieser Quelle zuletzt erneuert wurden. `nil`: Die Quelle fehlt in diesem Stand, bei `reserve` ohne Bedeutung.
+        public var regelnAus: Int?
+
+        public init(quelle: String, sprache: String?, art: String, text: String, regelnAus: Int? = nil) {
+            self.quelle = quelle; self.sprache = sprache; self.art = art; self.text = text; self.regelnAus = regelnAus
+        }
+    }
 
     public struct Teil: Codable, Equatable, Sendable {
         public var id: String
@@ -68,17 +86,25 @@ public struct Manifest: Codable, Equatable, Sendable {
         public var lizenzUrl: String
         public var autoren: String
         public var sha256: String
+        /// Seite der Liste.
+        public var homepage: String?
+        /// Nur ein Teil der Liste ist umgewandelt (Sprachlisten: nur die Regeln gegen Werbung). Fehlt die Angabe: die ganze Liste.
+        public var gekuerzt: Bool?
+        /// Klein oder seit Langem unverändert. Die App sagt es beim Schalter.
+        public var kleineListe: Bool?
 
         public init(id: String, name: String, kategorie: String, sprache: String?, stand: String, commit: String, lizenz: String,
-                    lizenzUrl: String, autoren: String, sha256: String) {
+                    lizenzUrl: String, autoren: String, sha256: String, homepage: String? = nil, gekuerzt: Bool? = nil, kleineListe: Bool? = nil) {
             self.id = id; self.name = name; self.kategorie = kategorie; self.sprache = sprache; self.stand = stand; self.commit = commit
             self.lizenz = lizenz; self.lizenzUrl = lizenzUrl; self.autoren = autoren; self.sha256 = sha256
+            self.homepage = homepage; self.gekuerzt = gekuerzt; self.kleineListe = kleineListe
         }
     }
 
-    public init(format: Int, version: Int, erzeugt: String, gueltigAbApp: String, schluessel: String, teile: [Teil], summen: [Summe], quellen: [Quelle]) {
+    public init(format: Int, version: Int, erzeugt: String, gueltigAbApp: String, schluessel: String, teile: [Teil], summen: [Summe], quellen: [Quelle],
+                hinweise: [Hinweis]? = nil) {
         self.format = format; self.version = version; self.erzeugt = erzeugt; self.gueltigAbApp = gueltigAbApp
-        self.schluessel = schluessel; self.teile = teile; self.summen = summen; self.quellen = quellen
+        self.schluessel = schluessel; self.teile = teile; self.summen = summen; self.quellen = quellen; self.hinweise = hinweise
     }
 
     public func kodiert() throws -> Data {

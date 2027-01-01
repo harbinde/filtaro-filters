@@ -49,8 +49,9 @@ public struct Schreibweise: Sendable {
         return ["cookies", "annoyances", "social", "security", "custom"].contains(fach) ? "protection" : fach
     }
 
-    /// Schreibt die Teile um. Reihenfolge, Kennungen und Gruppen bleiben.
-    public func anwenden(_ teile: [RulePart]) throws -> (teile: [RulePart], dateien: [Datei]) {
+    /// Schreibt die Teile um. Reihenfolge, Kennungen und Gruppen bleiben. `fest`: Diese Teile belegen Platz, werden aber nicht angefasst (sie stehen so schon
+    /// veröffentlicht).
+    public func anwenden(_ teile: [RulePart], fest: Set<PartID> = []) throws -> (teile: [RulePart], dateien: [Datei]) {
         var nachDatei: [String: [Int]] = [:]
         for (i, t) in teile.enumerated() { nachDatei[Self.dateiname(t.id) ?? t.id.rawValue, default: []].append(i) }
         var neu = teile
@@ -69,14 +70,14 @@ public struct Schreibweise: Sendable {
             ]
             var nachher = vorher, bytes = bytesVorher, ganz = false, ohnePlatz = 0
             for (nummer, weg) in wege.enumerated() {
-                let versuch = try vorher.map(weg), gross = try groesse(versuch)
+                let versuch = try vorher.map { fest.contains($0.id) ? $0 : try weg($0) }, gross = try groesse(versuch)
                 guard gross <= zielBytes || nummer == wege.count - 1 else { continue }
                 (nachher, bytes, ganz) = (versuch, gross, nummer == 0)
                 break
             }
             if !ganz {
                 var platz = max(0, zielBytes - bytes)
-                for k in nachher.indices.sorted(by: { reihe(nachher[$0]) < reihe(nachher[$1]) }) {
+                for k in nachher.indices.sorted(by: { reihe(nachher[$0]) < reihe(nachher[$1]) }) where !fest.contains(nachher[k].id) {
                     nachher[k] = try nachher[k].umgeschrieben { regel in
                         guard istGross(regel), case .ifDomain(let domains)? = regel.condition else { return [regel] }
                         let (regeln, rest) = try Self.grosse(regel, domains, platz: &platz)
@@ -123,11 +124,13 @@ public struct Schreibweise: Sendable {
                         loadContexts: r.loadContexts, condition: neu, topURLFilterIsCaseSensitive: klein, action: r.action)
     }
 
+    static func istHostzeichen(_ b: UInt8) -> Bool { (97...122).contains(b) || (48...57).contains(b) || b == 45 || b == 46 || b == 92 }
+
     /// `||host^` und nichts anderes: Schema, Unterdomains, Host, Ende. Nur Zeichen, die WebKit klein schreibt.
     static func host(_ r: Rule) throws -> Rule {
         guard !r.urlFilterIsCaseSensitive, r.urlFilter.hasPrefix(hostAlt), r.urlFilter.hasSuffix(hostEnde) else { return r }
         let name = r.urlFilter.dropFirst(hostAlt.count).dropLast(hostEnde.count)
-        guard !name.isEmpty, name.utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 46 || $0 == 92 }) else { return r }
+        guard !name.isEmpty, name.utf8.allSatisfy(istHostzeichen) else { return r }
         return try Rule(urlFilter: hostNeu + name + hostEnde, urlFilterIsCaseSensitive: true, resourceTypes: r.resourceTypes, loadTypes: r.loadTypes,
                         loadContexts: r.loadContexts, condition: r.condition, topURLFilterIsCaseSensitive: r.topURLFilterIsCaseSensitive, action: r.action)
     }
@@ -192,6 +195,16 @@ public struct Schreibweise: Sendable {
                 guard i == g.count else { throw ConverterError.internalInconsistency("Schreibweise: Regel zu viel in \(a.id.rawValue)") }
             }
         }
+    }
+}
+
+extension Rule {
+    /// Der Host von `||host^`, in beiden Schreibweisen. `nil`: Die Regel trifft etwas anderes als einen ganzen Host.
+    public var ganzerHost: String? {
+        guard urlFilter.hasSuffix(Schreibweise.hostEnde), let vorn = [Schreibweise.hostAlt, Schreibweise.hostNeu].first(where: urlFilter.hasPrefix) else { return nil }
+        let name = urlFilter.dropFirst(vorn.count).dropLast(Schreibweise.hostEnde.count)
+        guard !name.isEmpty, name.utf8.allSatisfy(Schreibweise.istHostzeichen) else { return nil }
+        return name.replacingOccurrences(of: #"\."#, with: ".")
     }
 }
 

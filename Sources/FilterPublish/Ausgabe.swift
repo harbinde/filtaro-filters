@@ -49,6 +49,7 @@ public enum Ausgeber {
         public var version: Int
         public var jetzt: Date
         public var gueltigAbApp: String
+        public var hinweise: [Manifest.Hinweis] = []
 
         public init(teile: [RulePart], angaben: [SourceID: TeilAngaben], quellen: [Manifest.Quelle], summen: [Manifest.Summe],
                     basisURL: String, version: Int, jetzt: Date, gueltigAbApp: String = "1.0") {
@@ -73,8 +74,7 @@ public enum Ausgeber {
             let sha = Verpackung.sha256(roh)
             dateien.append(AusgabeDatei(name: sha + ".ftr.z", roh: roh, gepackt: gepackt, sha256: sha))
             let g = t.groups
-            let anzahl = g.genericHide.count + g.genericHideConditional.count + g.genericHideExceptions.count + g.siteHide.count
-                + g.allHideExceptions.count + g.network.count + g.documentBlocks.count + g.networkExceptions.count + g.importantBlocks.count
+            let anzahl = t.regelZahl
             var ohneAbschluss = g
             ohneAbschluss.documentClosingRule = false
             let bedingung = anzahl == 0 ? 0 : try RuleBuilder(
@@ -89,7 +89,8 @@ public enum Ausgeber {
         }
         let manifest = Manifest(
             format: 1, version: eingabe.version, erzeugt: Manifest.zeitstempel(eingabe.jetzt), gueltigAbApp: eingabe.gueltigAbApp,
-            schluessel: signierer.kennung, teile: teile, summen: eingabe.summen, quellen: eingabe.quellen)
+            schluessel: signierer.kennung, teile: teile, summen: eingabe.summen, quellen: eingabe.quellen,
+            hinweise: eingabe.hinweise.isEmpty ? nil : eingabe.hinweise)
         let bytes = try manifest.kodiert()
         return Satz(manifest: manifest, manifestBytes: bytes, signatur: try signierer.signiere(bytes), dateien: dateien)
     }
@@ -144,13 +145,21 @@ public enum Nachpruefung {
         public let bytesGepackt: Int
     }
 
-    public static func pruefe(ordner: URL, oeffentlich: String, hoechstensJeTeil: Int = 64 << 20, mindestVersion: Int = 0) throws -> Zusammenfassung {
+    /// Grenzen, die jede ausgelieferte Fassung der App fest eingebaut hat (`FilterManifest.Limits`). Ein Manifest darüber lehnt sie **ganz** ab und bleibt
+    /// auf ihrem alten Stand. Jede Quelle bringt bis zu sechs Teile mit, viele Sprachen kommen also in ihre Nähe.
+    public static let hoechstensTeile = 200
+    public static let hoechstensManifest = 1 << 20
+    public static let hoechstensGesamt = 256 << 20
+
+    public static func pruefe(ordner: URL, oeffentlich: String, hoechstensJeTeil: Int = 64 << 20, mindestVersion: Int = 0, teileGrenze: Int = hoechstensTeile) throws -> Zusammenfassung {
         func fehler(_ s: String) -> PublishFehler { .nachpruefung(s) }
         let manifestBytes = try Data(contentsOf: ordner.appendingPathComponent("manifest.json"))
         let sig = try String(contentsOf: ordner.appendingPathComponent("manifest.sig"), encoding: .utf8)
         guard Signierer.pruefe(signatur: sig, ueber: manifestBytes, oeffentlich: oeffentlich) else { throw fehler("Unterschrift ungültig") }
         let m = try Manifest.lese(manifestBytes)
         guard m.format == 1 else { throw fehler("Format \(m.format)") }
+        guard manifestBytes.count <= hoechstensManifest else { throw fehler("Manifest mit \(manifestBytes.count) Bytes, die App nimmt höchstens \(hoechstensManifest)") }
+        guard m.teile.count <= teileGrenze else { throw fehler("\(m.teile.count) Teile, die App nimmt höchstens \(teileGrenze)") }
         guard m.version > mindestVersion else { throw fehler("Version \(m.version) nicht grösser als \(mindestVersion)") }
         var regeln = 0, roh = 0, gepackt = 0
         for t in m.teile {
@@ -162,6 +171,7 @@ public enum Nachpruefung {
             try pruefeAufbau(r, teil: t)
             regeln += t.regeln; roh += r.count; gepackt += g.count
         }
+        guard roh + gepackt <= hoechstensGesamt else { throw fehler("Satz mit \(roh + gepackt) Bytes, die App nimmt höchstens \(hoechstensGesamt)") }
         return Zusammenfassung(version: m.version, teile: m.teile.count, regeln: regeln, bytesRoh: roh, bytesGepackt: gepackt)
     }
 

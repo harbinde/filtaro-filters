@@ -6,6 +6,9 @@
 # Release. Nach jedem guten Lauf schreibt die Aktion eine kleine Datei (status.json) als Commit: GitHub schaltet geplante Läufe
 # in Repositories ohne Aktivität nach 60 Tagen ab.
 #
+# Scheitert nur eine Sprachliste, ist das kein Fehler: Das Programm nimmt ihre Regeln aus der letzten Ausgabe, erneuert alles andere und
+# schreibt `arbeit/hinweise.txt`. Der Inhalt steht danach als `hinweise` in status.json, und melder.yml macht eine Meldung daraus.
+#
 # Läufer: GitHub streicht einen Auftrag nach 15 Minuten, wenn kein macOS-Läufer frei wird («The job was not acquired by Runner of
 # type hosted»). Darum gibt es dieselben Schritte dreimal, jeweils auf einem anderen Läufertyp, und jeder Versuch beginnt nur,
 # wenn der vorige gar nicht angefangen hat (sein erster Schritt «Läufer vermerken» ist nie gelaufen):
@@ -148,11 +151,13 @@ jobs:
       - name: Prüfen (ohne Schlüssel)
         env:
           GITHUB_TOKEN: ${{ github.token }}   # nur für die Anfrage nach dem Commit an api.github.com
+          FREIGABE: ${{ inputs.freigabe }}
           GROESSEN_FREIGABE: ${{ inputs.groessen_freigabe }}
           TESTFEHLER: ${{ inputs.testfehler }}
         run: |
           set +e
           args=()
+          for f in $FREIGABE; do args+=(--freigabe "$f"); done
           for g in $GROESSEN_FREIGABE; do args+=(--groessen-freigabe "$g"); done
           if [ -n "$TESTFEHLER" ]; then args+=(--testfehler "$TESTFEHLER"); fi
           "$PROGRAMM" pruefen --quellen quellen.json --arbeit arbeit --ausgabe ausgabe $VERGLEICH ${args[@]+"${args[@]}"} 2>&1 | tee arbeit/pruefen.log
@@ -220,7 +225,9 @@ jobs:
           VERSION: ${{ steps.ausgeben.outputs.version }}
           ERGEBNIS: ${{ steps.ausgeben.outputs.veroeffentlichen == 'ja' && 'veroeffentlicht' || 'unveraendert' }}
         run: |
-          printf '{\n "letzterLauf": "%s",\n "zeit": "%s",\n "ergebnis": "%s",\n "version": %s,\n "laeufer": "%s"\n}\n' "$(date -u +%F)" "$(date -u +%FT%TZ)" "$ERGEBNIS" "${VERSION:-0}" "$LAEUFER" > status.json
+          # Nur Kennung und Art je Hinweis (`mk: lizenz, pl: einbruch`), nie ein Text aus einer Liste. Den Grund nennen Manifest und Bericht.
+          hinweise=$(paste -s -d ',' arbeit/hinweise.txt 2>/dev/null | sed 's/,/, /g' | tr -cd 'a-z0-9:, -' || true)
+          printf '{\n "letzterLauf": "%s",\n "zeit": "%s",\n "ergebnis": "%s",\n "version": %s,\n "hinweise": "%s",\n "laeufer": "%s"\n}\n' "$(date -u +%F)" "$(date -u +%FT%TZ)" "$ERGEBNIS" "${VERSION:-0}" "$hinweise" "$LAEUFER" > status.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add status.json

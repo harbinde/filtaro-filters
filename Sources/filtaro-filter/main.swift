@@ -13,6 +13,8 @@ import SafariRules
 ///
 /// Exit-Codes: 0 gut, 10 nichts geändert (nichts veröffentlicht), 20 Laden, 21 Lizenzzeile geändert, 30 Umwandeln, 40 Prüfen,
 /// 50 Ausgeben (Vergleich, Signatur, Nachprüfung), 64 falscher Aufruf, 70 interner Fehler.
+///
+/// Scheitert nur eine Sprachliste, ist das kein Fehler: Der Lauf nimmt ihre Regeln aus der letzten Ausgabe, meldet es und schreibt `<arbeit>/hinweise.txt`.
 
 func printErr(_ text: String) { FileHandle.standardError.write(Data((text + "\n").utf8)) }
 
@@ -47,8 +49,10 @@ let hilfeText = """
       --groessen-freigabe <id>   Quelle darf ausserhalb von 50 bis 200 % der letzten Grösse liegen (wiederholbar)
       --testfehler <stufe>       nur zum Prüfen der Abwehr: nach dieser Stufe (laden, umwandeln, pruefen) absichtlich scheitern
       --max-bytes <n>            Obergrenze der Bytes je Datei (Standard: die Grenze des Budgets)
+      --max-regeln <n>           Obergrenze der Regeln je Datei (Standard: die Grenze des Budgets). Nur zum Prüfen: Die App hat ihre eigene
       --ziel-bytes <n>           So gross darf eine Datei der App durch das Umschreiben werden (Standard 11000000, 0: nichts umschreiben)
       --datei-grenze <n>         Ab so vielen Bytes bricht der Lauf ab, je Datei der App mit allen Teilen (Standard 14000000)
+      --ads-reserve              kommt «Ads» über die Grenze der App, Regeln weglassen und melden statt abbrechen (ohne den Schalter: Abbruch)
       --kompilier-zeitgrenze <s> Zeitgrenze je Kompilieren, Standard 60
       --ohne-wirkung             Wirkungsfälle auslassen
       --versuche <n>, --pause <s>, --zeitgrenze <s>   Laden
@@ -62,7 +66,7 @@ struct Aufruf {
     func wert(_ n: String) -> String? { werte[n]?.last }
 }
 
-let schalterNamen: Set<String> = ["--ohne-vorher", "--testschluessel", "--roh", "--ohne-wirkung", "--ohne-prozess"]
+let schalterNamen: Set<String> = ["--ohne-vorher", "--testschluessel", "--roh", "--ohne-wirkung", "--ohne-prozess", "--ads-reserve"]
 
 func parse(_ args: [String]) -> Aufruf? {
     guard let befehl = args.first else { return nil }
@@ -134,6 +138,9 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
     if let m = a.wert("--max-bytes").flatMap(Int.init) {
         budget = RuleBudget(totalRules: budget.totalRules, maxMatchAllConditionalRules: budget.maxMatchAllConditionalRules, maxBytes: m)
     }
+    if let m = a.wert("--max-regeln").flatMap(Int.init) {
+        budget = RuleBudget(totalRules: m, maxMatchAllConditionalRules: budget.maxMatchAllConditionalRules, maxBytes: budget.maxBytes)
+    }
     let kompilierer: any RegelKompilierer
     if a.schalter.contains("--ohne-prozess") {
         kompilierer = ImProzessKompilierer()
@@ -162,6 +169,7 @@ func baueOptionen(_ a: Aufruf, spiegel: inout LokalerSpiegel?) throws -> Pipelin
         ladeZeitgrenze: TimeInterval(a.wert("--zeitgrenze") ?? "60") ?? 60, nur: nur, eigenerOrdner: quellen.deletingLastPathComponent(),
         log: { printErr($0) })
     optionen.testfehler = testfehler
+    if a.schalter.contains("--ads-reserve") { optionen.adsReserve = AdsReserve() }
     if let z = a.wert("--ziel-bytes").flatMap(Int.init) { optionen.schreibweise.zielBytes = z }
     if let g = a.wert("--datei-grenze").flatMap(Int.init) { optionen.dateiGrenze = g }
     optionen.vergleichPflicht = a.wert("--vorher") != nil
@@ -173,6 +181,7 @@ func zeige(_ r: LaufErgebnis, bis: Stufe, laufSekunden: Double) {
         print("\nGeladen: \(g.sources.count) Quellen, \(g.sources.reduce(0) { $0 + $1.files.count }) Dateien, \(g.sources.reduce(0) { $0 + $1.bytes }) Bytes")
         for m in g.meldungen { print("  MELDUNG \(m)") }
     }
+    for h in r.hinweise { print("  MELDUNG \(h.quelle) (\(h.art)): \(h.text)") }
     if let u = r.umwandlung {
         print("\nUmgewandelt: \(u.zeilen) Zeilen in \(u.ergebnisse.count) Quellen, \(u.teile.count) Teile, \(u.ungueltigeSelektoren) ungültige Selektoren, \(u.sekunden.formatiert) s")
         for (e, c) in zip(u.eingaben, u.ergebnisse) {
@@ -234,9 +243,13 @@ func run(_ args: [String]) async -> Int32 {
     defer { spiegel?.stop() }
     do {
         let opt = try baueOptionen(a, spiegel: &spiegel)
+        // Für die Aktion, auch wenn nichts veröffentlicht wird: je Hinweis eine Zeile `quelle: art`. Leer heisst, alles ist frisch.
+        let hinweise = opt.arbeitsOrdner.deletingLastPathComponent().appendingPathComponent("hinweise.txt")
+        try? FileManager.default.removeItem(at: hinweise)
         let uhr = ContinuousClock()
         let start = uhr.now
         let r = try await Pipeline(opt).lauf(bis: bis)
+        try Data(r.hinweise.map { "\($0.quelle): \($0.art)\n" }.joined().utf8).write(to: hinweise)
         zeige(r, bis: bis, laufSekunden: (uhr.now - start).seconds)
         if a.schalter.contains("--testschluessel"), case .geschrieben? = r.ausgabe, let s = opt.signierer {
             try Data(s.oeffentlichBase64.utf8).write(to: opt.ausgabeOrdner.appendingPathComponent("testschluessel.pub"))

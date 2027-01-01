@@ -46,6 +46,10 @@ public final class LokalerSpiegel: @unchecked Sendable {
                 }
                 continue
             }
+            // Die Lizenzdatei liegt neben den Listen, unter ihrem Namen ohne Ordner. Sie zählt nicht zum Commit der Liste.
+            if let l = q.lizenzDatei?.datei, let data = try? Data(contentsOf: listen.appendingPathComponent("\(q.id)/\((l as NSString).lastPathComponent)")) {
+                dateien[q.repo + "/" + l] = data
+            }
             for g in q.gruppen {
                 let ort = listen.appendingPathComponent(g.spiegel ?? q.id, isDirectory: true)
                 for d in g.dateien {

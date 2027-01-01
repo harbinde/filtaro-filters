@@ -20,6 +20,12 @@ public struct Umwandlung: Sendable {
     public let ausblendzeilen: Int
     public let ungueltigeSelektoren: Int
     public let sekunden: Double
+    /// Zeilen der Sprachlisten, die etwas anderes als Werbung treffen und darum wegfielen (`NurWerbung`).
+    public var aussortiert: [(grund: NurWerbung.Grund, zeile: SourceLine)] = []
+    /// Sprachlisten, die dieser Lauf nicht erneuert. Ihre alten Teile stehen in `teile` und `teileVorher`.
+    public var ausfaelle: [Sprachausfall] = []
+    /// Was die Reserve für «Ads» wegliess. `nil`: nichts.
+    public var kuerzung: AdsReserve.Kuerzung?
 }
 
 public struct GeprueftDatei: Sendable {
@@ -46,6 +52,12 @@ public struct LaufErgebnis: Sendable {
     public var umwandlung: Umwandlung?
     public var pruefung: Pruefung?
     public var ausgabe: AusgabeErgebnis?
+    /// Was an diesem Lauf nicht wie gewohnt ist. Dieselben Hinweise stehen im Manifest, im Bericht und in der Meldung auf GitHub.
+    public var hinweise: [Manifest.Hinweis] { umwandlung?.hinweise ?? [] }
+}
+
+extension Umwandlung {
+    public var hinweise: [Manifest.Hinweis] { ausfaelle.map(\.hinweis) + (kuerzung.map { [$0.hinweis] } ?? []) }
 }
 
 /// Die ganze Kette. Jede Stufe wirft `PipelineFehler`; die Ausgabe wird erst angefasst, wenn alles davor
@@ -60,11 +72,11 @@ public struct Pipeline: Sendable {
         let start = uhr.now
         var r = LaufErgebnis()
         // Vor dem Laden, damit ein fehlendes Manifest nicht erst nach Minuten auffällt.
-        if bis >= .pruefen { _ = try Self.leseManifest(opt.vorherOrdner, pflicht: opt.vergleichPflicht) }
+        let alt = bis >= .pruefen ? try Self.leseManifest(opt.vorherOrdner, pflicht: opt.vergleichPflicht) : nil
         r.geladen = try await laden()
         try pruefeTestfehler(nach: .laden)
-        if bis >= .umwandeln { r.umwandlung = try await umwandeln(r.geladen!); try pruefeTestfehler(nach: .umwandeln) }
-        if bis >= .pruefen { r.pruefung = try await pruefen(r.umwandlung!); try pruefeTestfehler(nach: .pruefen) }
+        if bis >= .umwandeln { (r.umwandlung, r.pruefung) = try await umwandelnUndPruefen(r.geladen!, alt: alt, bis: bis) }
+        if bis >= .pruefen { try pruefeTestfehler(nach: .pruefen) }
         if bis >= .ausgeben {
             try pruefeTestfehler(nach: .pruefen)
             let dauer = (uhr.now - start).seconds
@@ -80,21 +92,27 @@ public struct Pipeline: Sendable {
 
     // MARK: Laden
 
-    public func laden() async throws -> LoadReport {
-        guard !opt.registry.aktive.isEmpty else { throw PipelineFehler(.laden, "keine aktive Quelle in quellen.json") }
-        let lader = SourceLoader(
+    var lader: SourceLoader {
+        SourceLoader(
             herkunft: opt.herkunft, cacheOrdner: opt.cacheOrdner, zeitgrenze: opt.ladeZeitgrenze, versuche: opt.ladeVersuche,
             pause: opt.ladePause, groessenFreigabe: opt.groessenFreigabe, jetzt: opt.jetzt, eigenerOrdner: opt.eigenerOrdner)
+    }
+
+    public func laden() async throws -> LoadReport {
+        guard !opt.registry.aktive.isEmpty else { throw PipelineFehler(.laden, "keine aktive Quelle in quellen.json") }
         do {
             let r = try await lader.load(opt.registry, nur: opt.nur)
             for q in r.sources {
                 opt.log("laden: \(q.entry.id) \(q.files.count) Dateien, \(q.bytes) Bytes, Commit \(q.commit.prefix(10))" + (q.status == .frisch ? "" : " (Zwischenspeicher)"))
             }
             for m in r.meldungen { opt.log("MELDUNG \(m)") }
+            for a in r.ausfaelle { opt.log("laden: Sprachliste \(a.id) nicht erneuert (\(a.art.rawValue)): \(a.grund)") }
             return r
         } catch let e as LadeFehler {
-            if case .lizenzGeaendert = e { throw PipelineFehler(.laden, e.description, exitCode: PipelineFehler.lizenzCode) }
-            throw PipelineFehler(.laden, e.description)
+            switch e {
+            case .lizenzGeaendert, .lizenzDateiGeaendert, .herkunftUngeklaert: throw PipelineFehler(.laden, e.description, exitCode: PipelineFehler.lizenzCode)
+            case .quelleNichtVerfuegbar, .quelleVeraltet: throw PipelineFehler(.laden, e.description)
+            }
         } catch {
             throw PipelineFehler(.laden, "\(error)")
         }
@@ -102,20 +120,46 @@ public struct Pipeline: Sendable {
 
     // MARK: Umwandeln
 
-    public func umwandeln(_ geladen: LoadReport) async throws -> Umwandlung {
+    /// `ausfaelle`: Diese Sprachlisten werden nicht umgewandelt. An ihre Stelle treten die Teile aus dem letzten Stand, sofern es welche gibt.
+    /// `alt`: der letzte Stand, ihn braucht nur die Reserve für «Ads».
+    public func umwandeln(_ geladen: LoadReport, ausfaelle: [Sprachausfall] = [], alt: Manifest? = nil) async throws -> Umwandlung {
         let uhr = ContinuousClock()
         let start = uhr.now
         var eingaben: [ConverterInput] = []
-        for q in geladen.sources {
+        var aussortiert: [(grund: NurWerbung.Grund, zeile: SourceLine)] = []
+        var junge: [AdsReserve.Host] = []
+        for q in geladen.sources where !ausfaelle.contains(where: { $0.ausfall.id == q.entry.id }) {
             let id = q.entry.sourceID
             var zeilen: [ParsedLine] = []
             // Jede Datei für sich: `!#if` reicht höchstens bis zum Ende der Datei.
-            for f in q.files { zeilen += FilterSyntax.parse(text: q.text(of: f), source: id, format: q.entry.format) }
+            for f in q.files {
+                let neu = FilterSyntax.parse(text: q.text(of: f), source: id, format: q.entry.format)
+                if let r = opt.adsReserve, q.entry.id == r.quelle, f.pfad.split(separator: "/").last.map(String.init) == r.datei { junge += AdsReserve.hosts(neu) }
+                zeilen += neu
+            }
             if q.entry.nurSeite { zeilen = zeilen.map(Self.nurSeite) }
+            if let a = q.entry.auswahl {
+                var weg: [(String, Int)] = (q.auswahl?.gruende ?? []).map { ($0.grund, $0.zeilen) }
+                if a.nurWerbung {
+                    let filter = NurWerbung(werbewoerter: a.werbewoerter)
+                    var je: [NurWerbung.Grund: Int] = [:]
+                    // Die Zeile zählt danach wie ein Kommentar: Die Bilanz bleibt vollständig.
+                    zeilen = zeilen.map { z in
+                        guard let g = filter.grund(z) else { return z }
+                        je[g, default: 0] += 1
+                        aussortiert.append((g, z.line))
+                        return .ignored(z.line)
+                    }
+                    weg += je.sorted { $0.key < $1.key }.map { ($0.key.rawValue, $0.value) }
+                }
+                if !weg.isEmpty { opt.log("umwandeln: \(q.entry.id) ohne " + weg.map { "\($0.0)=\($0.1)" }.joined(separator: " ")) }
+                for z in q.auswahl?.ohneTreffer ?? [] { opt.log("umwandeln: \(q.entry.id): «\(z)» trifft nichts mehr") }
+            }
             let home = q.entry.extension
+            let ziele = opt.ziele.filter { $0 != home && q.entry.ausnahmenIn?.contains($0) != false }
             let plan = ExtensionPlan(
-                source: id, format: q.entry.format, home: home, exceptionTargets: opt.ziele.filter { $0 != home },
-                hideExceptionTargets: opt.ziele.filter { $0 != home && !opt.settings.networkOnly.contains($0) },
+                source: id, format: q.entry.format, home: home, exceptionTargets: ziele,
+                hideExceptionTargets: ziele.filter { !opt.settings.networkOnly.contains($0) },
                 selectorVerifier: opt.selektorPruefer)
             eingaben.append(ConverterInput(lines: zeilen, plan: plan))
         }
@@ -128,35 +172,55 @@ public struct Pipeline: Sendable {
             throw PipelineFehler(.umwandeln, "\(error)")
         }
         var ausblend = 0, ungueltig = 0, zeilenGesamt = 0
+        var kaputt: [Ausfall] = []
+        let sprachen = Set(opt.registry.quellen.filter(\.istSprachliste).map(\.sourceID))
         for (e, c) in zip(eingaben, ergebnisse) {
             guard c.conversion.isBalanced, c.conversion.lineCount == e.lines.count else {
                 throw PipelineFehler(.umwandeln, "\(e.plan.source): Bilanz geht nicht auf (\(c.conversion.lineCount) Zeilen, \(c.conversion.fates.values.reduce(0, +)) Schicksale)")
             }
             zeilenGesamt += e.lines.count
-            ungueltig += c.conversion.fates[.invalidSelector] ?? 0
-            for case .hide in e.lines { ausblend += 1 }
+            let n = c.conversion.fates[.invalidSelector] ?? 0, aller = e.lines.reduce(0) { if case .hide = $1 { $0 + 1 } else { $0 } }
+            ungueltig += n
+            ausblend += aller
+            if sprachen.contains(e.plan.source), Double(n) > opt.hoechstAnteilUngueltigeSelektoren * Double(aller) {
+                kaputt.append(Ausfall(id: e.plan.source.rawValue, art: .regeln, grund: "\(n) von \(aller) Selektoren ungültig"))
+            }
         }
         let anteil = ausblend == 0 ? 0 : Double(ungueltig) / Double(ausblend)
         opt.log("umwandeln: \(zeilenGesamt) Zeilen, \(ungueltig) ungültige Selektoren von \(ausblend) Ausblendzeilen (\(String(format: "%.3f", anteil * 100)) %)")
         if anteil > opt.hoechstAnteilUngueltigeSelektoren {
-            throw PipelineFehler(.umwandeln, "\(ungueltig) von \(ausblend) Selektoren ungültig (\(String(format: "%.2f", anteil * 100)) %), erlaubt sind \(opt.hoechstAnteilUngueltigeSelektoren * 100) %")
+            throw PipelineFehler(.umwandeln, "\(ungueltig) von \(ausblend) Selektoren ungültig (\(String(format: "%.2f", anteil * 100)) %), erlaubt sind \(opt.hoechstAnteilUngueltigeSelektoren * 100) %", sprachen: kaputt)
         }
-        let teile = ergebnisse.flatMap(\.conversion.parts)
+        // Die Teile aus dem letzten Stand zählen überall mit, bei der Grösse, im Budget, beim Kompilieren, und bleiben dabei, wie sie sind.
+        let fest = ausfaelle.flatMap { $0.uebernahme?.teile ?? [] }, festeKennungen = Set(fest.map(\.id))
+        var teile = ergebnisse.flatMap(\.conversion.parts) + fest
         guard Set(teile.map(\.id)).count == teile.count else { throw PipelineFehler(.umwandeln, "Kennungen von Teilen doppelt") }
+        var kuerzung: AdsReserve.Kuerzung?
+        if let reserve = opt.adsReserve {
+            (teile, kuerzung) = try await reserve.kuerze(teile, grenze: opt.budget.totalRules - reserve.luft, fest: festeKennungen, hosts: junge) {
+                guard let t = alt?.teile.first(where: { $0.quelle == reserve.quelle && $0.extension == "ads" }) else { return nil }
+                do {
+                    let g = try await alterTeil(t).groups
+                    return Set((g.network + g.documentBlocks + g.importantBlocks).compactMap(\.ganzerHost))
+                } catch let e as AlterTeilFehler { opt.log("umwandeln: \(t.id) aus dem letzten Stand \(e.text), die Reserve kennt keine neuen Hosts"); return nil }
+            }
+            if let k = kuerzung { opt.log("MELDUNG \(k.hinweis.quelle) (reserve): \(k.hinweis.text)" + (k.regelnNachher > opt.budget.totalRules ? "; das reicht nicht" : "")) }
+        }
         var schreibweise = opt.schreibweise
         // Erwachsenenseiten sind ab Werk aus: Reicht der Platz nicht für alle Listen, warten sie.
         schreibweise.zuletzt.formUnion(geladen.sources.filter { $0.entry.kategorie == "adult" }.map(\.entry.sourceID))
         let neu: (teile: [RulePart], dateien: [Schreibweise.Datei])
         do {
-            neu = try schreibweise.anwenden(teile)
-            try Schreibweise.pruefe(neu.teile, gegen: teile)
+            neu = try schreibweise.anwenden(teile, fest: festeKennungen)
+            try Schreibweise.pruefe(neu.teile.filter { !festeKennungen.contains($0.id) }, gegen: teile.filter { !festeKennungen.contains($0.id) })
+            guard neu.teile.filter({ festeKennungen.contains($0.id) }) == fest else { throw PipelineFehler(.umwandeln, "Teile aus dem letzten Stand verändert") }
         } catch { throw PipelineFehler(.umwandeln, "\(error)") }
         for d in neu.dateien {
             opt.log("umwandeln: \(d.name) mit allen Teilen \(d.bytesVorher) Bytes, umgeschrieben \(d.bytesNachher)" + (d.ganz ? "" : ", nur teilweise, \(d.domainsOhnePlatz) Domains ohne Platz"))
         }
         return Umwandlung(
             eingaben: eingaben, ergebnisse: ergebnisse, teile: neu.teile, teileVorher: teile, schreibweise: neu.dateien, zeilen: zeilenGesamt, ausblendzeilen: ausblend,
-            ungueltigeSelektoren: ungueltig, sekunden: (uhr.now - start).seconds)
+            ungueltigeSelektoren: ungueltig, sekunden: (uhr.now - start).seconds, aussortiert: aussortiert, ausfaelle: ausfaelle, kuerzung: kuerzung)
     }
 
     /// `nurSeite`: Aus jeder Sperre wird die Sperre des Hauptdokuments. Reine Hosts ergeben so eine einzige Regel mit allen Domains.
@@ -195,11 +259,10 @@ public struct Pipeline: Sendable {
             }
             opt.log("pruefen: \(e.kennung): \(datei.ruleCount) Regeln, \(datei.matchAllConditionalRuleCount) mit .* und Bedingung, \(datei.byteCount) Bytes, \(ergebnis.beschreibung) (\(ergebnis.dauer.seconds.formatiert) s)")
             if !ergebnis.ok {
+                let schuld = await schuldigeSprachen(e, u.teile)
                 var text = "\(e.kennung) lässt sich nicht kompilieren: \(ergebnis.beschreibung)"
-                if let fund = await Halbierer.finde(in: datei.data, kompilierer: opt.kompilierer, name: e.name) {
-                    text += ". Verdächtige Regel Nummer \(fund.index + 1) (\(fund.alleinFehlerhaft ? "scheitert auch allein" : "scheitert nur in der Nachbarschaft")): \(fund.regel.prefix(600))"
-                }
-                throw PipelineFehler(.pruefen, text)
+                if schuld.isEmpty { text += await verdacht(datei.data, e.name) }
+                throw PipelineFehler(.pruefen, text, sprachen: schuld)
             }
             dateien.append(GeprueftDatei(einheit: e, datei: datei, budget: budget, kompilierung: ergebnis))
         }
@@ -215,6 +278,25 @@ public struct Pipeline: Sendable {
             }
         }
         return Pruefung(dateien: dateien, wirkung: wirkung, sekunden: (uhr.now - start).seconds)
+    }
+
+    /// Die Sprachlisten einer Datei, die sich schon allein nicht kompilieren lassen.
+    func schuldigeSprachen(_ e: AssemblyUnit, _ teile: [RulePart]) async -> [Ausfall] {
+        var out: [Ausfall] = []
+        for q in opt.registry.quellen where q.istSprachliste {
+            let eigene = teile.filter { $0.source == q.sourceID && e.teile.contains($0.id) }
+            guard !eigene.isEmpty, let einheit = Zusammensetzer.einheiten(eigene).first(where: \.istAlles), let datei = try? Zusammensetzer.baue(einheit, aus: eigene) else { continue }
+            let ergebnis = await opt.kompilierer.kompiliere(datei.data, name: "\(e.name) (\(q.id))")
+            guard !ergebnis.ok else { continue }
+            out.append(Ausfall(id: q.id, art: .regeln, grund: "\(e.name) lässt sich mit ihren Regeln nicht kompilieren: \(ergebnis.beschreibung)" + (await verdacht(datei.data, e.name))))
+        }
+        return out
+    }
+
+    /// Sucht die Regel, an der das Kompilieren scheitert.
+    private func verdacht(_ daten: Data, _ name: String) async -> String {
+        guard let fund = await Halbierer.finde(in: daten, kompilierer: opt.kompilierer, name: name) else { return "" }
+        return ". Verdächtige Regel Nummer \(fund.index + 1) (\(fund.alleinFehlerhaft ? "scheitert auch allein" : "scheitert nur in der Nachbarschaft")): \(fund.regel.prefix(600))"
     }
 
     /// Bricht ab, bevor eine Datei der App ihre Grenze erreicht. Die Einheiten unten prüfen jedes Fach für sich; in der App ergeben fünf davon zusammen «Protection».
@@ -234,7 +316,13 @@ public struct Pipeline: Sendable {
         let verstoesse = Schutzliste.verstoesse(teile, hosts: liste.hosts)
         opt.log("pruefen: Schutzliste mit \(liste.eintraege.count) Websites, \(verstoesse.count) Verstösse")
         if !verstoesse.isEmpty {
-            throw PipelineFehler(.pruefen, "Geschützte Website als ganze Seite gesperrt: " + verstoesse.prefix(20).map(\.text).joined(separator: "; "))
+            let sprachen = opt.registry.quellen.filter(\.istSprachliste)
+            // Nur wenn keine andere Quelle dabei ist: Sonst hülfe es nicht, die Sprachlisten herauszunehmen.
+            let schuld = verstoesse.allSatisfy { v in sprachen.contains { $0.sourceID == v.quelle } } ? sprachen.compactMap { q -> Ausfall? in
+                let eigene = verstoesse.filter { $0.quelle == q.sourceID }
+                return eigene.isEmpty ? nil : Ausfall(id: q.id, art: .regeln, grund: "sperrt eine geschützte Website: " + eigene.prefix(3).map(\.text).joined(separator: "; "))
+            } : []
+            throw PipelineFehler(.pruefen, "Geschützte Website als ganze Seite gesperrt: " + verstoesse.prefix(20).map(\.text).joined(separator: "; "), sprachen: schuld)
         }
     }
 
@@ -249,26 +337,39 @@ public struct Pipeline: Sendable {
         var angaben: [SourceID: TeilAngaben] = [:]
         var quellen: [Manifest.Quelle] = []
         var quellenBericht: [Bericht.QuelleBericht] = []
-        for (q, (e, c)) in zip(geladen.sources, zip(u.eingaben, u.ergebnisse)) {
+        let erneuert = geladen.sources.filter { q in !u.ausfaelle.contains { $0.ausfall.id == q.entry.id } }
+        for (q, (e, c)) in zip(erneuert, zip(u.eingaben, u.ergebnisse)) {
             let nicht = (c.conversion.fates[.unsupported] ?? 0) + (c.conversion.fates[.invalidSelector] ?? 0)
             angaben[q.entry.sourceID] = TeilAngaben(kategorie: q.entry.kategorie, sprache: q.entry.sprache, nichtUnterstuetzt: nicht, heimat: q.entry.extension)
             quellen.append(Manifest.Quelle(
                 id: q.entry.id, name: q.entry.name, kategorie: q.entry.kategorie, sprache: q.entry.sprache, stand: q.stand, commit: q.commit,
-                lizenz: q.entry.lizenz, lizenzUrl: q.entry.lizenzUrl, autoren: q.entry.autoren, sha256: q.sha256))
+                lizenz: q.entry.lizenz, lizenzUrl: q.entry.lizenzUrl, autoren: q.entry.autoren, sha256: q.sha256,
+                homepage: q.entry.homepage, gekuerzt: q.entry.auswahl == nil ? nil : true, kleineListe: q.entry.kleineListe ? true : nil))
             quellenBericht.append(Bericht.QuelleBericht(
                 id: q.entry.id, name: q.entry.name, commit: q.commit, stand: q.stand, lizenz: q.entry.lizenz,
                 status: q.status == .frisch ? "frisch" : "zwischenspeicher: \(q.status)", zeilen: e.lines.count, nichtUnterstuetzt: nicht,
                 ungueltigeSelektoren: c.conversion.fates[.invalidSelector] ?? 0))
+        }
+        for a in u.ausfaelle {
+            guard let alt = a.uebernahme else { continue }
+            angaben[SourceID(alt.quelle.id)] = TeilAngaben(
+                kategorie: alt.quelle.kategorie, sprache: alt.quelle.sprache, nichtUnterstuetzt: alt.nichtUnterstuetzt,
+                heimat: opt.registry.quellen.first { $0.id == a.ausfall.id }?.extension)
+            quellen.append(alt.quelle)
+            quellenBericht.append(Bericht.QuelleBericht(
+                id: alt.quelle.id, name: alt.quelle.name, commit: alt.quelle.commit, stand: alt.quelle.stand, lizenz: alt.quelle.lizenz,
+                status: "übernommen aus Version \(alt.version): \(a.ausfall.art.rawValue)", zeilen: 0, nichtUnterstuetzt: alt.nichtUnterstuetzt, ungueltigeSelektoren: 0))
         }
         quellen.sort { $0.id < $1.id }
         let summen = p.dateien.filter { $0.einheit.istAlles }.map {
             Manifest.Summe(extension: $0.einheit.name, regelnMax: $0.datei.ruleCount, regelnAllesMitBedingungMax: $0.datei.matchAllConditionalRuleCount, bytesMax: $0.datei.byteCount)
         }.sorted { $0.extension < $1.extension }
         let version = Manifest.neueVersion(jetzt: jetzt, vorher: alt?.version)
-        let eingabe = Ausgeber.Eingabe(
+        var eingabe = Ausgeber.Eingabe(
             teile: u.teile, angaben: angaben, quellen: quellen, summen: summen,
             basisURL: opt.basisURL.replacingOccurrences(of: "{VERSION}", with: String(version)), version: version, jetzt: jetzt,
             gueltigAbApp: opt.gueltigAbApp)
+        eingabe.hinweise = u.hinweise
         let satz: Satz
         do { satz = try Ausgeber.baue(eingabe, signierer: signierer) } catch { throw PipelineFehler(.ausgeben, "\(error)") }
 
@@ -294,6 +395,9 @@ public struct Pipeline: Sendable {
                 for z in zeilen where (beispiele[g.code]?.count ?? 0) < 20 { beispiele[g.code, default: []].append("\(z.source):\(z.number) \(z.text.prefix(200))") }
             }
         }
+        for q in erneuert { for g in q.auswahl?.gruende ?? [] { notizen["weggelassen_\(q.entry.id)_\(g.grund)"] = g.zeilen } }
+        for a in u.aussortiert { notizen["weggelassen_\(a.zeile.source)_\(a.grund.rawValue)", default: 0] += 1 }
+        if let k = u.kuerzung { notizen["reserve_fenster"] = k.fenster; notizen["reserve_hosts"] = k.zeilen.count }
         for d in u.schreibweise {
             notizen["bytesVorUmschreiben_\(d.name)"] = d.bytesVorher
             notizen["bytesNachUmschreiben_\(d.name)"] = d.bytesNachher
@@ -311,7 +415,8 @@ public struct Pipeline: Sendable {
         let bericht = Bericht(
             version: version, erzeugt: Manifest.zeitstempel(jetzt), dauerSekunden: laufSekunden, quellen: quellenBericht, dateien: dateienBericht,
             wirkung: .init(gesamt: p.wirkung.count, bestanden: p.wirkung.filter(\.ok).count, fehlgeschlagen: p.wirkung.filter { !$0.ok }.map(\.name)),
-            gruende: gruende, beispiele: beispiele, schicksale: schicksale, notizen: notizen, aenderung: aenderung, meldungen: geladen.meldungen)
+            gruende: gruende, beispiele: beispiele, schicksale: schicksale, notizen: notizen, aenderung: aenderung,
+            meldungen: u.hinweise.map { "Quelle \($0.quelle) (\($0.art)): \($0.text)" } + geladen.meldungen)
 
         var nicht = ""
         for (e, c) in zip(u.eingaben, u.ergebnisse) {
@@ -323,6 +428,9 @@ public struct Pipeline: Sendable {
                 }
             }
         }
+
+        for z in u.kuerzung?.zeilen ?? [] { nicht += "\(z.source):\(z.number)\treserve\t\(z.text)\n" }
+        for a in u.aussortiert { nicht += "\(a.zeile.source):\(a.zeile.number)\tnicht-werbung:\(a.grund.rawValue)\t\(a.zeile.text)\n" }
 
         let oeffentlich = signierer.oeffentlichBase64
         let mindest = alt?.version ?? 0
